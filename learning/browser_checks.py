@@ -162,6 +162,8 @@ def check_comparison(page: Page) -> None:
 def check_scans(page: Page, base: str, revision: str) -> None:
     el = page.locator
     page.goto(base + "scan.html")
+    expect(el(".geo-view")).to_have_attribute("role", "group")
+    el(".geo-view").press("ArrowRight")
     el("#scan-start").fill("150")
     expect(el("#scan-run")).to_be_disabled()
     el("#scan-start").fill("75")
@@ -225,6 +227,8 @@ def check_engine(page: Page, base: str) -> None:
         expect(el("#metrics strong")).to_have_count(3, timeout=60000)
         assert abs(float(el("#metrics strong").first.inner_text()) - expected) < 2e-6
         expect(el("#study-history")).to_be_visible()
+        for field in ["#forces", "#job-log", "#vibration-thermo", ".summary-table"]:
+            expect(el(field)).to_have_attribute("tabindex", "0")
         if sample == "h2":
             el(".orbital-choice").first.click()
             expect(el("#download-cube")).to_be_visible(timeout=20000)
@@ -306,10 +310,21 @@ def run(base: str, webgl: bool) -> None:
             p.goto(base + source.stem + ".html")
             expect(p.locator("article h1")).to_have_count(1)
             expect(p.locator("article .recorded").first).to_be_visible()
-            p.locator("article .recorded summary").first.click()
-            expect(p.locator("article .recorded pre").first).to_be_visible()
+            for result in p.locator("article .recorded").all():
+                result.locator("summary").click()
+                expect(result.locator("pre")).to_be_visible()
             p.locator("article .solution summary").click()
             expect(p.locator("article .solution p")).to_be_visible()
+            p.set_viewport_size({"width": 320, "height": 900})
+            p.evaluate(
+                "()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))"
+            )
+            unreachable = p.locator(
+                "article pre,article .scroll,article .math"
+            ).evaluate_all(
+                "nodes=>nodes.filter(n=>n.scrollWidth>n.clientWidth+1 && n.tabIndex<0).length"
+            )
+            assert unreachable == 0, source.name
             check_widths(p)
         browser.close()
         if problems:

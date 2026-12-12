@@ -39,7 +39,7 @@
 </form>
 <figure class="geometry-card">
 <figcaption><b id="mol-name"></b><span id="mol-value"></span></figcaption>
-<div class="geo-view" tabindex="0" aria-label="{{ t('三维结构，用方向键旋转','3D molecule, rotate with arrow keys') }}"><canvas id="scan-geometry"></canvas></div>
+<div class="geo-view" role="group" tabindex="0" aria-label="{{ t('三维结构，用方向键旋转','3D molecule, rotate with arrow keys') }}"><canvas id="scan-geometry"></canvas></div>
 <div class="preview-row"><label for="scan-index">{{t('构型','Geometry')}} <span id="scan-selected"></span></label>
 <input type="range" id="scan-index" min="0" max="8" value="4" step="1"></div>
 <div class="geo-links">

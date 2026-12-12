@@ -28,7 +28,7 @@ function render(){
   clear.type="button";clear.onclick=()=>{rows.length=0;render();};
   tools.append(saveBtn,clear);
   const caption=node("p",t("仅保留本页最近 24 次成功计算，刷新即清空。不同体系、方法或基组的总能量不能直接相减来求反应能。","The last 24 successful runs stay in this tab until reload. Total energies from different systems, methods or bases cannot be subtracted directly to infer reaction energies."));
-  const wrap=node("div","");wrap.className="summary-table";
+  const wrap=node("div","");wrap.className="summary-table";wrap.tabIndex=0;
   const table=document.createElement("table");
   const labels=["#",t("原子数","Atoms"),t("自旋多重度","Multiplicity"),t("方法","Method"),t("基组","Basis"),"E / Eₕ",t("最大原子力 / a.u.","Max |F| / a.u.")];
   const tr=table.createTHead().insertRow();

@@ -97,3 +97,7 @@ function sync(){
 const observer=new MutationObserver(sync);
 for(const id of [...actions,"job-status"]) observer.observe(byId(id),{subtree:true,attributes:true,childList:true,characterData:true});
 sync();
+
+// Force tables, vibrational output and logs may overflow in either direction.
+// Keep their native text and arrow-key scrolling inside the expanded section.
+for (const pre of document.querySelectorAll("details pre")) pre.tabIndex=0;

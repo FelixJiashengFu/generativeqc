@@ -44,3 +44,4 @@ main{padding-top:1.4rem}
  .top{align-items:start}
  .workspace .actions button{min-height:42px}
 }
+details pre:focus-visible,.summary-table:focus-visible{outline:3px solid #14634f;outline-offset:2px}

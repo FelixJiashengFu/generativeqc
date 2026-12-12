@@ -28,6 +28,15 @@
     tools.append(label,button);
     block.prepend(tools);
   }
+  // Make wide equations, data tables and printed outputs keyboard-scrollable.
+  // Leave short inline formulae out of the tab order.
+  const observer = new ResizeObserver(entries=>{
+    for(const {target} of entries){
+      if(target.scrollWidth>target.clientWidth+1)target.tabIndex=0;
+      else target.removeAttribute("tabindex");
+    }
+  });
+  for(const item of article.querySelectorAll("pre,.scroll,.math"))observer.observe(item);
   for(const answer of article.querySelectorAll("p>strong:first-child")){
     if(!/^(解答|Answer[.]?)$/.test(answer.textContent.trim()))continue;
     const p=answer.parentElement;
