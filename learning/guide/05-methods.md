@@ -11,10 +11,11 @@ Kohn–Sham 密度泛函理论（DFT）从占据轨道构造电子密度 $n(\mat
 ```python
 from generativeqc import Calculator, KsOptions
 
-atoms = [("H", (0., 0., -0.7)), ("H", (0., 0., 0.7))]
+atoms = [("H", (0.0, 0.0, -0.7)), ("H", (0.0, 0.0, 0.7))]
 for options in [KsOptions(), KsOptions(grid_accuracy="tight")]:
-    calc = Calculator(method="pbe-rks", basis="sto-3g",
-                      device="cpu", ks_options=options)
+    calc = Calculator(
+        method="pbe-rks", basis="sto-3g", device="cpu", ks_options=options
+    )
     result = calc.singlepoint(atoms, properties=("energy", "forces"))
     print(result.energy, result.forces[1, 2])
 ```
@@ -39,7 +40,7 @@ from pyscf import mp
 a = mf.mo_coeff[:, 1]
 g = np.einsum("pqrs,p,q,r,s", eri, c, a, c, a)
 D = 2 * (mf.mo_energy[0] - mf.mo_energy[1])
-print(g, D, g*g/D, mp.MP2(mf).run().e_corr)
+print(g, D, g * g / D, mp.MP2(mf).run().e_corr)
 ```
 
 在 1.4 bohr 时，$g\approx0.18125791$，$D\approx-2.49694147$，二阶修正约为 $-0.01315787$ Hartree。将它加到 RHF 能量上得到约 $-1.12987220$ Hartree。分母接近零时微扰展开可能失效，尤其要警惕拉伸的化学键。

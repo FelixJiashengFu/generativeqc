@@ -23,15 +23,17 @@ from generativeqc import Calculator
 
 calc = Calculator(method="rhf", basis="sto-3g", device="cpu")
 
+
 def evaluate(r, props=("energy",)):
-    atoms = [("H", (0., 0., -r/2)), ("H", (0., 0., r/2))]
+    atoms = [("H", (0.0, 0.0, -r / 2)), ("H", (0.0, 0.0, r / 2))]
     return calc.singlepoint(atoms, properties=props)
+
 
 r, h = 1.4, 1e-4
 fz = evaluate(r, ("energy", "forces")).forces[1, 2]
-fd = -(evaluate(r+h).energy - evaluate(r-h).energy) / (2*h)
-print(fz, fd, abs(fz-fd))
-assert abs(fz-fd) < 2e-6
+fd = -(evaluate(r + h).energy - evaluate(r - h).energy) / (2 * h)
+print(fz, fd, abs(fz - fd))
+assert abs(fz - fd) < 2e-6
 ```
 
 With the independent calculation in Chapter 3, `-mf.nuc_grad_method().kernel()[1, 2]` gives about $-0.02845406$ Hartree/bohr. The right nucleus feels a force to the left and the left nucleus feels a force to the right. The bond initially shortens. The analytic derivative must account for Pulay terms from basis functions that move with the nuclei. See [energy derivatives](../../docs/learn/energy-force-hessian.md).

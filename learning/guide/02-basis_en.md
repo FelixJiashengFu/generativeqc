@@ -41,14 +41,17 @@ pack = json.loads(Path("data/basis_pack.json").read_text())
 h = pack["bases"]["sto-3g"]["elements"]["1"][0]
 terms = list(zip(map(float, h["exponents"]), map(float, h["coefficients"])))
 
+
 def overlap(r):
     return sum(
-        c*d * (2*sqrt(a*b)/(a+b))**1.5 * exp(-a*b*r*r/(a+b))
-        for a, c in terms for b, d in terms
+        c * d * (2 * sqrt(a * b) / (a + b)) ** 1.5 * exp(-a * b * r * r / (a + b))
+        for a, c in terms
+        for b, d in terms
     )
 
+
 S = overlap(1.4) / overlap(0)
-print(S, 1/sqrt(2*(1+S)), 1/sqrt(2*(1-S)))
+print(S, 1 / sqrt(2 * (1 + S)), 1 / sqrt(2 * (1 - S)))
 ```
 
 This gives $S\approx0.65931821$. The symmetric combination adds constructively between the nuclei. The antisymmetric combination has a nodal plane halfway between them. Squaring each combination yields a cross term of $\pm 2S$, so their normalization factors differ.

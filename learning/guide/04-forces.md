@@ -23,15 +23,17 @@ from generativeqc import Calculator
 
 calc = Calculator(method="rhf", basis="sto-3g", device="cpu")
 
+
 def evaluate(r, props=("energy",)):
-    atoms = [("H", (0., 0., -r/2)), ("H", (0., 0., r/2))]
+    atoms = [("H", (0.0, 0.0, -r / 2)), ("H", (0.0, 0.0, r / 2))]
     return calc.singlepoint(atoms, properties=props)
+
 
 r, h = 1.4, 1e-4
 fz = evaluate(r, ("energy", "forces")).forces[1, 2]
-fd = -(evaluate(r+h).energy - evaluate(r-h).energy) / (2*h)
-print(fz, fd, abs(fz-fd))
-assert abs(fz-fd) < 2e-6
+fd = -(evaluate(r + h).energy - evaluate(r - h).energy) / (2 * h)
+print(fz, fd, abs(fz - fd))
+assert abs(fz - fd) < 2e-6
 ```
 
 用第 3 章的独立参考计算，`-mf.nuc_grad_method().kernel()[1, 2]` 给出约 $-0.02845406$ Hartree/bohr。右核受力向左，左核受力向右。若从静止释放，两个核会先靠近。解析力推导需考虑随核一起移动的基函数带来的 Pulay 项，详见[能量导数](../../docs/learn/energy-force-hessian.md)。

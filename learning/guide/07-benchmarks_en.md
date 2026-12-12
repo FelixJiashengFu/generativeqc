@@ -32,8 +32,9 @@ for run in ("20261115/rtx5090", "20261120/h100"):
             key = (row["method"], row["mode"], row["atoms"], row["phase"])
             times.setdefault(key, {})[row["arm"]] = float(row["median_seconds"])
     for phase in ("cold", "warm"):
-        ratios = [t["gpu4pyscf"]/t["standard"]
-                  for k, t in times.items() if k[-1] == phase]
+        ratios = [
+            t["gpu4pyscf"] / t["standard"] for k, t in times.items() if k[-1] == phase
+        ]
         assert len(ratios) == 64
         print(run, phase, round(median(ratios), 2))
 ```

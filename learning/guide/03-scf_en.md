@@ -51,7 +51,7 @@ assert mf.converged
 c = mf.mo_coeff[:, 0]
 eri = mol.intor("int2e")
 J = np.einsum("pqrs,p,q,r,s", eri, c, c, c, c)
-print(2*(c @ mf.get_hcore() @ c), J, mol.energy_nuc(), mf.e_tot)
+print(2 * (c @ mf.get_hcore() @ c), J, mol.energy_nuc(), mf.e_tot)
 ```
 
 ## Exercise

@@ -11,10 +11,11 @@ To probe quadrature sensitivity, hold the method, basis, coordinates and spin fi
 ```python
 from generativeqc import Calculator, KsOptions
 
-atoms = [("H", (0., 0., -0.7)), ("H", (0., 0., 0.7))]
+atoms = [("H", (0.0, 0.0, -0.7)), ("H", (0.0, 0.0, 0.7))]
 for options in [KsOptions(), KsOptions(grid_accuracy="tight")]:
-    calc = Calculator(method="pbe-rks", basis="sto-3g",
-                      device="cpu", ks_options=options)
+    calc = Calculator(
+        method="pbe-rks", basis="sto-3g", device="cpu", ks_options=options
+    )
     result = calc.singlepoint(atoms, properties=("energy", "forces"))
     print(result.energy, result.forces[1, 2])
 ```
@@ -39,7 +40,7 @@ from pyscf import mp
 a = mf.mo_coeff[:, 1]
 g = np.einsum("pqrs,p,q,r,s", eri, c, a, c, a)
 D = 2 * (mf.mo_energy[0] - mf.mo_energy[1])
-print(g, D, g*g/D, mp.MP2(mf).run().e_corr)
+print(g, D, g * g / D, mp.MP2(mf).run().e_corr)
 ```
 
 At 1.4 bohr, $g\approx0.18125791$ and $D\approx-2.49694147$, giving a correction near $-0.01315787$ Hartree. Adding it to the RHF energy gives about $-1.12987220$ Hartree. Perturbation theory can break down for near-zero denominators, a concern for stretched bonds.

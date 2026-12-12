@@ -72,7 +72,7 @@ from generativeqc import Calculator
 
 calc = Calculator(method="rhf", basis="sto-3g", device="cpu")
 result = calc.singlepoint(
-    [("H", (0., 0., -0.7)), ("H", (0., 0., 0.7))],
+    [("H", (0.0, 0.0, -0.7)), ("H", (0.0, 0.0, 0.7))],
     properties=("energy", "forces"),
 )
 print(result.energy, result.forces, result.executed_backend)

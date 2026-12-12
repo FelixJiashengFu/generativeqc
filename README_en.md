@@ -118,10 +118,13 @@ to run the same example with a CUDA build.
 from generativeqc import Calculator
 
 calc = Calculator(method="rhf", basis="sto-3g", device="cpu")
-result = calc.singlepoint([
-    ("H", (0.0, 0.0, -0.7)),
-    ("H", (0.0, 0.0, 0.7)),
-], properties=("energy", "forces"))
+result = calc.singlepoint(
+    [
+        ("H", (0.0, 0.0, -0.7)),
+        ("H", (0.0, 0.0, 0.7)),
+    ],
+    properties=("energy", "forces"),
+)
 
 print(result.energy)
 print(result.forces)
