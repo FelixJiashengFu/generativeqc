@@ -218,3 +218,13 @@ html{scroll-padding-top:16px}
 }
 
 .scan-link{font-weight:650}
+.lesson-nav,.codebar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;font-size:15px}
+.lesson-nav{margin-bottom:24px}
+.reader article .codebar{justify-content:space-between;padding:6px 14px;background:#183f43;border-radius:7px 7px 0 0;color:white}
+.reader article .codebar button{border:0;color:#c7f8ec;min-height:34px}
+.reader article .codebar button:hover{background:#2b5354}
+.reader article .codebar+pre{margin-top:0;border-radius:0 0 7px 7px}
+.recorded,.solution{padding:12px 16px;border:1px solid var(--line);border-left:3px solid var(--accent);background:#eff4ef}
+.recorded summary,.solution summary{font-weight:600;font-size:16px;color:var(--accent)}
+article .recorded pre{white-space:pre;color:var(--ink);font:15px/1.6 var(--mono);background:transparent;padding:4px 0;margin:8px 0}
+@media print{.mast nav,.tools,aside,.pager,.lesson-nav,.codebar button{display:none}.reader{display:block}.reader article{font-size:12pt}.solution p,.recorded pre{display:block}pre{white-space:pre-wrap}}

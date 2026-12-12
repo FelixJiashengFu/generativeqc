@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ entries[current].title }}{% endblock %}
+{% block extra %}<script defer src="reader.js"></script>{% endblock %}
 {% block main %}
 <div class="wrap reader">
 <aside>
@@ -10,6 +11,15 @@
 </aside>
 <article>
 <div class="kicker">{{ t('第','Chapter ') }}{{ "%02d"|format(current+1) }}{{ t(' 章','') }} &nbsp; / &nbsp; <a href="{{repo}}/blob/{{sha}}/learning/guide/{{entries[current].path.name}}">Markdown ↗</a></div>
+<div class="lesson-nav">
+<a href="{{notebook}}" download>{{t('下载笔记本','Notebook')}} ↓</a>
+{% if executed %}<a href="executed-{{notebook}}" download>{{t('含输出版本','With results')}} ↓</a>{% endif %}
+{% if current in [8,9] %}<a href="{{corr}}{{ '#isotopes' if current==9 else '#mixing' }}">{{ t('打开交互实验','Open experiment') }} →</a>
+{% elif current==6 %}<a href="{{home}}#bench">{{ t('查看基准数据','Check GPU data') }} →</a>
+{% elif has_engine and current==3 %}<a href="{{ scan }}">{{t('扫描势能曲线','Scan a potential')}} →</a>
+{% elif has_engine and current in [0,4,7] %}<a href="workbench/index.html?sample={{'water' if current==4 else 'h2'}}&amp;lang={{lang}}">{{t('去工作台复算','Run in workbench')}} →</a>
+{% else %}<a href="{{home}}#lab">{{ t('返回轨道图','View orbitals') }} →</a>{% endif %}
+</div>
 {{ article|safe }}
 <nav class="pager" aria-label="{{t('翻页','Pagination')}}">
 {% if current %}<a href="{{ entries[current-1].file }}">← {{ entries[current-1].title }}</a>{% endif %}

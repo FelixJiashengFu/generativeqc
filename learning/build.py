@@ -50,7 +50,35 @@ def scan() -> list[list[float]]:
     return points
 
 
-def render_article(path: Path, revision: str) -> str:
+def read_outputs(lang: str) -> dict[str, str]:
+    """Require each output to come from its matching checked-in source cell."""
+    file = f"H2-{lang}.ipynb"
+    source = json.loads((HERE / "notebooks" / file).read_bytes())
+    executed = json.loads((OUT / ("executed-" + file)).read_bytes())
+    results = {}
+    counter = 0
+    for known, run in zip(source["cells"], executed["cells"], strict=True):
+        if not all(run[k] == known[k] for k in ("source", "cell_type", "id")):
+            raise ValueError(f"Stale or mismatched lesson {file}")
+        if run["cell_type"] != "code":
+            continue
+        counter += 1
+        if run["execution_count"] != counter:
+            raise ValueError("Cells must be executed from top to bottom")
+        printed = []
+        for output in run["outputs"]:
+            if output["output_type"] != "stream":
+                raise ValueError(
+                    f"Unexpected active or erroneous cell output in {file}"
+                )
+            if output["name"] == "stdout":
+                printed.append("".join(output["text"]))
+        if printed:
+            results["".join(run["source"]).strip()] = "".join(printed).strip()
+    return results
+
+
+def render_article(path: Path, revision: str, outputs: dict[str, str] | None) -> str:
     # Resolve Markdown paths from the article's own directory, including #L anchors.
     def replace(match: re.Match[str]) -> str:
         href = unescape(match[1])
@@ -99,6 +127,37 @@ def render_article(path: Path, revision: str) -> str:
         html,
         flags=re.DOTALL,
     )
+    if outputs is not None:
+        fragments = re.findall(
+            r"`{3}python\n(.*?)`{3}", path.read_text(encoding="utf-8"), re.DOTALL
+        )
+        blocks = iter(fragments)
+        label = (
+            "Recorded output · Python"
+            if path.stem.endswith("_en")
+            else "查看真实运行结果 · Python"
+        )
+
+        def result_block(match: re.Match[str]) -> str:
+            code = next(blocks).strip()
+            text = outputs[code]
+            return (
+                match[0]
+                + '<details class="recorded"><summary>'
+                + label
+                + "</summary><pre>"
+                + escape(text)
+                + "</pre></details>"
+            )
+
+        html, count = re.subn(
+            r'<div class="sourceCode"[^>]*>.*?</pre>\s*</div>',
+            result_block,
+            html,
+            flags=re.DOTALL,
+        )
+        if count != len(fragments):
+            raise ValueError(f"Missing rendered code in {path}")
     return html.replace("<table>", '<div class="scroll"><table>').replace(
         "</table>", "</table></div>"
     )
@@ -168,13 +227,14 @@ def render_language(
     )
     if engine_bytes:
         write("scan", f"scan{suffix}.html", f"scan{other}.html")
+    outputs = read_outputs("en" if en else "zh") if executed else None
     for i, item in enumerate(entries):
         write(
             "article",
             item["file"],
             item["alt"],
             current=i,
-            article=render_article(item["path"], revision),
+            article=render_article(item["path"], revision, outputs),
         )
 
 
