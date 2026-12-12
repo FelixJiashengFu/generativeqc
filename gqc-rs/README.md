@@ -1,8 +1,8 @@
 # 从键长算出能量和力 · H₂ in Rust
 
-在仓库根目录用稳定版 Rust 运行。这个独立算例只用 Rust 标准库，适用于中性、单重态 H₂ 的 RHF/STO-3G 成键解。无需安装 GenerativeQC、Python 或 CUDA。
+在仓库根目录用稳定版 Rust 运行。这个独立算例只用 Rust 标准库，默认计算中性单重态 H₂ 的 RHF/STO-3G 成键解，另可比较 MP2 和 FCI。无需安装 GenerativeQC、Python 或 CUDA。
 
-Run these commands from the repository root with stable Rust. The standalone example uses only the standard library. It solves the bonding RHF/STO-3G state of neutral singlet H₂ and runs independently of GenerativeQC, Python and CUDA.
+Run these commands from the repository root with stable Rust. The standalone example uses only the standard library. It computes neutral singlet H₂ in STO-3G with RHF, MP2 and FCI and runs independently of GenerativeQC, Python and CUDA.
 
 ```sh
 cargo run --locked --quiet --manifest-path gqc-rs/Cargo.toml -- 1.4
@@ -52,3 +52,20 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 gqc-rs/check_pyscf.py < scan.cs
 | Fz (Hartree/Bohr) | 2 × 10⁻⁹ | 6.162 × 10⁻¹² |
 
 ¹ Rust 1.100.1, PySCF 2.13.0, macOS arm64. 末位数字可能因平台而异。Last digits can vary by platform.
+
+## 相关能与振动 · Correlation and vibrations
+
+```sh
+cargo run --quiet --locked --manifest-path gqc-rs/Cargo.toml -- compare 1.40
+cargo run --quiet --locked --manifest-path gqc-rs/Cargo.toml -- compare > comparison.csv
+cargo run --quiet --locked --manifest-path gqc-rs/Cargo.toml -- minima > wells.csv
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 gqc-rs/check_correlation.py wells.csv < comparison.csv
+```
+
+`compare` 扫描 0.60 至 8.00 bohr，保留三条总能量曲线、三个右核力分量、FCI 两组态矩阵、RHF 轨道能隙及 FCI 反键自然占据数。读[解离推导](../learning/guide/09-dissociation.md)时可以使用 `compare 8.00` 复算 MP2 失效的例子。这个两组态简化依赖 H₂ 的对称性、电子数和最小基组。
+
+`compare` tabulates three total energies, the corresponding right-nucleus forces, the FCI Hamiltonian entries, the RHF orbital gap and the FCI antibonding occupation for 741 geometries from 0.60 to 8.00 bohr. Use `compare 8.00` with the [dissociation derivation](../learning/guide/09-dissociation_en.md) to investigate MP2 breakdown. The two-configuration reduction relies on the symmetry, electron count and minimal basis of H₂.
+
+`minima` 在 1–2 bohr 内寻找局部势阱，曲率用 0.002 bohr 步长的五点公式。验证程序独立计算 RHF、MP2 和全活性空间 CASCI(2,2) 的能量与解析梯度，逐点比较全部 741 个几何构型。另见[同位素振动](../learning/guide/10-isotopes.md)。
+
+`minima` locates each local bound well between 1 and 2 bohr and computes curvature with a 0.002 bohr five-point stencil. The validation checks all 741 points against independent RHF, MP2 and full-space CASCI(2,2) energies and analytic gradients. See [isotope shifts](../learning/guide/10-isotopes_en.md).

@@ -3,5 +3,5 @@ name = "gqc-h2"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "Independent H2 RHF/STO-3G example for the GenerativeQC study guide"
+description = "Independent H2 RHF, MP2 and FCI/STO-3G laboratory for the GenerativeQC study guide"
 publish = false
