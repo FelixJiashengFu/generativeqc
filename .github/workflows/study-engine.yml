@@ -1,0 +1,61 @@
+name: Study web engine
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  browser-engine:
+    if: github.repository == 'FelixJiashengFu/generativeqc'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fingerprint native code, compiler inputs and web distribution
+        id: source
+        run: |
+          git ls-tree -r HEAD -- CMakeLists.txt cmake data src include python upstream manifests \
+            tools examples/web tests/data .github/workflows/study-engine.yml learning/build_wasm.sh \
+            LICENSE LICENSES THIRD_PARTY_NOTICES.md > "$RUNNER_TEMP/engine-files"
+          echo "key=study-wasm-4.0.21-$(sha256sum "$RUNNER_TEMP/engine-files" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: web
+        with:
+          path: build/workbench
+          key: ${{ steps.source.outputs.key }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.web.outputs.cache-hit != 'true'
+        with:
+          repository: emscripten-core/emsdk
+          ref: b2436aafa7351ee1b581f15841f1b45ed716a279 # 4.0.21
+          path: .emsdk
+          persist-credentials: false
+      - name: Set up Emscripten and compiler cache
+        if: steps.web.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ccache ninja-build
+          python3 -m venv "$RUNNER_TEMP/codegen"
+          "$RUNNER_TEMP/codegen/bin/python" -m pip install numpy==2.3.5
+          .emsdk/emsdk install 4.0.21
+          .emsdk/emsdk activate 4.0.21
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.web.outputs.cache-hit != 'true'
+        with:
+          path: ~/.cache/ccache
+          key: ccache-${{ steps.source.outputs.key }}
+          restore-keys: ccache-study-wasm-4.0.21-
+      - name: Build and verify the browser engine
+        if: steps.web.outputs.cache-hit != 'true'
+        run: |
+          source .emsdk/emsdk_env.sh
+          export PYTHON="$RUNNER_TEMP/codegen/bin/python"
+          bash learning/build_wasm.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: study-workbench
+          path: build/workbench/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 5
