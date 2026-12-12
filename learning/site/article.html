@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ entries[current].title }}{% endblock %}
+{% block main %}
+<div class="wrap reader">
+<aside>
+<a class="kicker" href="{{ home }}#reading">{{ t('全部章节','All chapters') }} ↗</a>
+{% for entry in entries %}
+<a href="{{ entry.file }}" {% if current == loop.index0 %}aria-current="page"{% endif %}><small>{{ "%02d"|format(loop.index) }}</small>{{ entry.title }}</a>
+{% endfor %}
+</aside>
+<article>
+<div class="kicker">{{ t('第','Chapter ') }}{{ "%02d"|format(current+1) }}{{ t(' 章','') }} &nbsp; / &nbsp; <a href="{{repo}}/blob/{{sha}}/learning/guide/{{entries[current].path.name}}">Markdown ↗</a></div>
+{{ article|safe }}
+<nav class="pager" aria-label="{{t('翻页','Pagination')}}">
+{% if current %}<a href="{{ entries[current-1].file }}">← {{ entries[current-1].title }}</a>{% endif %}
+{% if current+1 < entries|length %}<a href="{{ entries[current+1].file }}">{{ entries[current+1].title }} →</a>
+{% else %}<a href="{{ home }}#code">{{ t('探索源码','Explore the source') }} →</a>{% endif %}
+</nav>
+</article>
+</div>
+{% endblock %}

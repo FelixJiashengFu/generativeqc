@@ -1,0 +1,84 @@
+.bench-intro { max-width: 76ch; margin: 16px 0 32px; color: var(--muted); }
+.bench-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(24px, 4vw, 64px);
+}
+.bench-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#bench-controls {
+  display: grid;
+  grid-template-columns: 1.2fr 1.25fr 1fr .8fr;
+  margin: 0;
+  padding: 0;
+  gap: 12px;
+  border: 0;
+  min-width: 0;
+}
+#bench-controls label { font-size: 14px; color: var(--muted); min-width: 0; }
+#bench-controls select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 5px;
+  padding: 6px;
+  color: var(--ink);
+  background: white;
+  font-size: 16px;
+  border: 1px solid #879f9b;
+  border-radius: 5px;
+}
+#bench :is(select, a):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.bench-table {
+  width: 100%;
+  margin: 22px 0 8px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 15px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.bench-table :is(td, th) { text-align: right; padding: 10px 0 10px 16px; }
+.bench-table tr > :first-child { width: 36%; text-align: left; padding-left: 0; }
+.bench-table thead { color: var(--muted); border-bottom: 1px solid var(--line); }
+.bench-table th { font-weight: 550; }
+.bench-table td { font-family: var(--mono); white-space: nowrap; }
+.bench-table i {
+  display: block;
+  width: 0;
+  height: 5px;
+  margin: 3px 0 0 auto;
+  background: var(--accent);
+}
+.bench-ref i { background: #bf5b2e; }
+.bench-table tfoot { color: var(--accent); font-size: 19px; font-weight: 650; border-block: 1px solid var(--line); }
+#bench-alert, #bench-error { color: #873606; border-left: 3px solid currentColor; padding-left: 12px; }
+.bench-grid p { line-height: 1.65; margin-block: 12px; }
+.bench-meta, .bench-plot figcaption, .bench-links { font-size: 14px; color: var(--muted); }
+.bench-grid .bench-summary { margin-top: 22px; }
+.bench-summary strong, .bench-scope strong { white-space: nowrap; color: var(--accent); }
+.bench-links, .bench-plot figcaption { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.bench-grid a { color: var(--accent); text-underline-offset: 4px; text-decoration: underline; }
+.bench-plot { margin: 0; min-width: 0; }
+.bench-plot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); box-sizing: border-box; }
+.bench-plot figcaption { margin-top: 10px; justify-content: space-between; }
+@media (max-width: 1100px) {
+  #bench-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 850px) {
+  .bench-grid { grid-template-columns: minmax(0, 1fr); }
+  .bench-plot { width: min(100%, 625px); margin-inline: auto; }
+}
+@media (max-width: 490px) {
+  .bench-table { font-size: clamp(12px, 3.55vw, 15px); }
+  .bench-table :is(td, th) { padding-left: 3px; }
+  .bench-table tfoot { font-size: 16px; }
+  .bench-table td { letter-spacing: -.04em; }
+}

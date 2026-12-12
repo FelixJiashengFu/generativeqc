@@ -1,0 +1,77 @@
+<section id="bench" class="wrap block" aria-labelledby="bench-title" data-archive="{{ repo }}/blob/{{ sha|default('master') }}/benchmarks/results/">
+  <div class="kicker">03 / {{ t('性能与精度', 'Performance and accuracy') }}</div>
+  <h2 id="bench-title">{{ t('同一次计算，冷启动和热运行差多少？', 'How much time does a warm start save?') }}</h2>
+  <p class="bench-intro">{{ t('每次调用都计算能量和力。冷启动包括初始准备，热运行在相同几何构型下复用准备好的数据。选择一组条件，比较两个程序各自的耗时。', 'Each call computes energy and forces. The cold call includes setup. Warm calls reuse prepared data at the same geometry. Select a case to compare the two programs.') }}</p>
+  <div class="bench-grid">
+    <div>
+      <fieldset id="bench-controls" disabled>
+        <legend class="bench-hidden">{{ t('选择基准算例', 'Select a benchmark case') }}</legend>
+        <label>GPU
+          <select id="bench-gpu">
+            <option value="rtx5090">RTX 5090</option>
+            <option value="h100">H100</option>
+          </select>
+        </label>
+        <label>{{ t('方法', 'Method') }}
+          <select id="bench-method">
+            {% for key, label in [('hf','HF'), ('pbe','PBE'), ('pbe0','PBE0'), ('b3lyp','B3LYP'), ('r2scan','r²SCAN'), ('r2scan-3c','r²SCAN-3c'), ('m06-2x','M06-2X'), ('wb97m-v','ωB97M-V')] %}
+            <option value="{{ key }}"{% if key == 'wb97m-v' %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>{{ t('积分处理', 'Integrals') }}
+          <select id="bench-mode">
+            <option value="direct">Direct</option>
+            <option value="df">DF</option>
+          </select>
+        </label>
+        <label>{{ t('原子数', 'Atoms') }}
+          <select id="bench-atoms">
+            {% for n in [3, 12, 48, 96] %}
+            <option value="{{ n }}"{% if n == 96 %} selected{% endif %}>{{ n }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </fieldset>
+      <noscript>{{ t('开启 JavaScript 可切换算例。', 'Enable JavaScript to change the case.') }}</noscript>
+      <p id="bench-error" role="alert" hidden>{{ t('算例数据加载失败。请查看下方的原始计时表。', 'The case data could not be loaded. See the original timing table below.') }}</p>
+      <div aria-live="polite" aria-atomic="true">
+        <table class="bench-table">
+          <caption class="bench-hidden">{{ t('每次能量和力计算的耗时中位数与加速比', 'Median times and speedups for energy and forces') }}</caption>
+          <thead><tr><th scope="col">{{ t('程序', 'Program') }}</th><th scope="col">{{ t('冷启动', 'Cold') }}</th><th scope="col">{{ t('热运行', 'Warm') }}</th></tr></thead>
+          <tbody>
+            {% for arm, name, cold, warm in [('gqc', 'GenerativeQC', '166.531', '12.652'), ('ref', 'GPU4PySCF', '369.123', '119.130')] %}
+            <tr class="bench-{{ arm }}">
+              <th scope="row">{{ name }}</th>
+              {% for phase, value in [('cold', cold), ('warm', warm)] %}
+              <td><span id="bench-{{ phase }}-{{ arm }}">{{ value }}</span> s<i aria-hidden="true"></i></td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot><tr><th scope="row">{{ t('加速比', 'Speedup') }}</th><td id="bench-cold-ratio">2.22×</td><td id="bench-warm-ratio">9.42×</td></tr></tfoot>
+        </table>
+        <p id="bench-alert" hidden>{{ t('这一组未通过数值检查，两个程序的计时仍保留在图中。', 'This case failed numerical checks. Both programs’ timings remain in the plot.') }}</p>
+        <p class="bench-meta">{{ t('加速比 = GPU4PySCF 耗时 ÷ GenerativeQC 耗时。每列的色条以本列最长耗时为基准。', 'Speedup = GPU4PySCF time ÷ GenerativeQC time. Bars scale to the longest time in each column.') }}</p>
+        <p class="bench-summary">{{ t('这张 GPU 的 64 组加速比中位数为冷启动', 'Across 64 cases on this GPU, median speedup is') }} <strong id="bench-cold-median">2.16×</strong>{{ t('，热运行', ' cold and') }} <strong id="bench-warm-median">2.62×</strong>{{ t('。', ' warm.') }}</p>
+        <p class="bench-scope">{{ t('两个程序合计', 'Across both programs,') }} <strong id="bench-qualified">348 / 384</strong> {{ t('个进程通过独立数值检查。其余 36 个涉及 DF-HF 能量偏差，或三原子 M06-2X 算例的积分网格与力偏差。', 'processes passed independent numerical checks. The remaining 36 involve DF-HF energy errors or grid and force errors in three-atom M06-2X cases.') }}</p>
+      </div>
+      <p class="bench-meta">{{ t('每个程序每组启动 3 个独立进程，取 3 次首次调用的中位数。热运行先对每个进程的 3 次调用取中位数，再对 3 个进程取中位数。两张 GPU 使用不同代码版本，不能直接比较硬件性能。', 'Each program ran three fresh processes per case. Cold times use the median of first calls. Warm times use the median of three process medians, each from three calls. The GPUs used different code revisions, so these results cannot isolate hardware effects.') }}</p>
+      {% set archive = repo ~ '/blob/' ~ sha|default('master') ~ '/benchmarks/results/paper-hfdft-cold3-20261115/' %}
+      <nav class="bench-links" aria-label="{{ t('基准数据来源', 'Benchmark sources') }}">
+        <a id="bench-report" href="{{ archive }}README.md">{{ t('批次报告', 'Cohort report') }} ↗</a>
+        <a id="bench-timings" href="{{ archive }}rtx5090/timings.csv">{{ t('原始计时', 'Raw times') }} ↗</a>
+        <a id="bench-evidence" href="{{ archive }}rtx5090/evidence.json">{{ t('数值检查', 'Numerical checks') }} ↗</a>
+      </nav>
+    </div>
+    <figure class="bench-plot">
+      <img id="bench-figure" loading="lazy" width="515" height="563" src="assets/paper-hfdft-cold3-rtx5090.svg"
+           alt="RTX 5090 · {{ t('8 种方法在不同原子数下的冷启动和热运行耗时', 'Cold and warm timings for eight methods by atom count') }}"
+           data-label="{{ t('8 种方法在不同原子数下的冷启动和热运行耗时', 'Cold and warm timings for eight methods by atom count') }}">
+      <figcaption>
+        <span id="bench-caption">RTX 5090 · 2026-11-15</span>
+        <a id="bench-original" href="assets/paper-hfdft-cold3-rtx5090.svg">{{ t('查看完整原图', 'Open full plot') }} ↗</a>
+      </figcaption>
+    </figure>
+  </div>
+</section>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="{{ t('zh-Hans','en') }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{{ t('氢分子的量子化学','The quantum chemistry of H₂') }}{% endblock %} · GenerativeQC</title>
+<meta name="description" content="{{ t('从氢分子的轨道、能量与力出发，理解 GenerativeQC 的实现和 GPU 测试。','Explore orbitals, energies and forces for hydrogen, then trace GenerativeQC code and GPU measurements.') }}">
+<link rel="icon" href="assets/generativeqc-icon.svg">
+<link rel="stylesheet" href="style.css">
+{% block extra %}{% endblock %}
+</head>
+<body>
+<a class="skip" href="#main">{{ t('跳至正文','Skip to content') }}</a>
+<header><div class="wrap mast">
+<a class="brand" href="{{ home }}"><img alt="" src="assets/generativeqc-icon.svg" width="40" height="40">GenerativeQC</a>
+<nav aria-label="{{ t('主要导航','Main') }}">
+{% for id, label in [('lab',t('键长实验','Bond scan')), ('reading',t('双语导读','Chapters')), ('bench',t('GPU 基准','GPU data')), ('code',t('源码地图','Source map'))] %}
+<a href="{{ home }}#{{ id }}">{{ label }}</a>
+{% endfor %}
+</nav>
+<div class="tools"><a id="language" href="{{ alt }}" lang="{{ t('en','zh-Hans') }}">{{ t('English','中文') }}</a><a href="{{ repo }}">GitHub ↗</a></div>
+</div></header>
+<main id="main">{% block main %}{% endblock %}</main>
+<footer><div class="wrap">
+<div><b>GenerativeQC</b> &nbsp; {{ t('学习版','Study edition') }} · <a href="{{ repo }}/commit/{{ sha }}">{{ sha[:8] }}</a></div>
+<div><a href="https://github.com/jinzhezenggroup/generativeqc">{{ t('上游项目','Upstream') }} ↗</a><a href="{{ repo }}/blob/master/CITATION.bib">BibTeX</a><a href="{{ repo }}/blob/master/LICENSE">GPL-3.0+</a></div>
+</div></footer>
+</body></html>

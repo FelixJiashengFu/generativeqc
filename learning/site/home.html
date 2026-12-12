@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block extra %}
+<link rel="stylesheet" href="bench.css">
+<script defer src="lab.js"></script>
+<script defer src="bench.js"></script>
+<script defer src="tree.js"></script>
+{% endblock %}
+{% block main %}
+<section class="hero">
+<div class="wrap experiment" id="lab">
+<div class="intro">
+<div class="kicker"><span class="tick"></span>01 / {{ t('量子化学实验','Quantum chemistry lab') }}</div>
+<h1>{{ t('氢分子的','Forces in the') }}<br><em>{{ t('成键与受力','H–H bond') }}</em></h1>
+<p>{{ t('两个氢核靠得多近时，能量最低？拖动键长，观察轨道如何重叠，再用能量曲线的斜率判断两个核会靠近还是远离。','How far apart are the two nuclei at the energy minimum? Change the distance to see orbital overlap, then read the force from the slope of the curve.') }}</p>
+<div class="links"><a class="cta" href="{{entries[0].file}}">{{t('从单点计算读起','First calculation')}} <span>→</span></a><a href="https://arxiv.org/abs/2611.24744">{{t('项目论文','Preprint')}} ↗</a></div>
+</div>
+<figure class="orbital">
+<div class="orb-top"><b>H₂ <span> / STO-3G</span></b><div class="modes"><button type="button" id="bond" aria-pressed="true">{{t('成键','Bonding')}} σ<sub>g</sub></button><button type="button" id="anti" aria-pressed="false">{{t('反键','Antibonding')}} σ<sub>u</sub>*</button></div></div>
+<canvas width="1000" height="520" id="field" role="img" aria-label="{{ t('沿核间轴的轨道振幅截面，亮点标记两个氢核','Orbital amplitude in the bond plane, with two nuclei marked') }}"></canvas>
+<figcaption><span id="state"></span><span id="overlap"></span></figcaption>
+</figure>
+<div class="control">
+<div class="measure"><label for="distance">{{ t('核间距','Distance') }} R</label><output for="distance" id="r">1.40 bohr</output></div>
+<input id="distance" type="range" min="60" max="400" step="1" value="140">
+<div class="range"><span>0.60</span><span id="angstrom"></span><span>4.00</span></div>
+<div class="presets"><button data-r="100">{{ t('压缩','Compress') }}</button><button id="lowest">{{ t('最低采样点','Grid minimum') }}</button><button data-r="140">{{ t('复位','Reset') }}</button><button data-r="300">{{t('拉伸','Stretch')}}</button></div>
+<p class="response" id="response" aria-live="polite"></p>
+</div>
+<div class="plot">
+<div class="values" aria-live="polite">
+<div>{{ t('总能量','Energy') }} <span>/ Eₕ</span><strong id="energy"></strong></div><div>{{ t('右核受力','Force on right H') }} <span>/ Eₕ bohr⁻¹</span><strong id="force"></strong></div>
+</div>
+<svg id="curve" viewBox="0 0 540 180" role="img" aria-label="{{t('氢分子的 RHF 势能曲线，圆点标出当前核间距','RHF potential energy of H₂ with the selected distance marked')}}"></svg>
+</div>
+
+</div>
+<div class="wrap notes">
+<details><summary>{{ t('这些数值和轨道图怎样得到？','How were the values and orbitals calculated?') }}</summary>
+<p>{{ t('独立 Rust 程序在 0.60–4.00 bohr 间每隔 0.01 bohr 计算一次 RHF/STO-3G 总能量，含核间排斥。右核位于 +z，力为 −dE/dR，采用五点差分。网页读取预计算的 341 个点。拉伸时限制性单行列式会高估解离极限，最低采样点只对应这个模型和网格。','A standalone Rust program evaluates RHF/STO-3G energies including nuclear repulsion every 0.01 bohr from 0.60 to 4.00. The right nucleus at +z experiences −dE/dR from a five-point stencil. This page reads 341 precomputed samples. Restricted single-determinant theory gives too high a dissociation limit. The minimum depends on the model and grid.') }}</p>
+<p>{{ t('图中显示两中心 1s 收缩函数之和或差，经重叠积分 S 归一化后的振幅。颜色和正负号表示相位，等值线按振幅绝对值绘制。切换到空的反键轨道只改变图像，两个电子仍占据成键轨道。','The plane shows the normalized sum or difference of contracted 1s functions using overlap S. Colors and signs mark phase. Lines follow the absolute amplitude. Viewing the empty antibonding orbital leaves both electrons in the bonding orbital.') }}</p>
+<a href="{{ entries[1].file }}">{{ t('公式推导','Derivation') }} →</a> · <a href="https://chem.libretexts.org/Courses/UW-Whitewater/Chem_260%3A_Inorganic_Chemistry_%28Girard%29/02%3A_Molecular_Orbital_Theory/2.05%3A_Constructing_Molecular_Orbitals_from_Atomic_Orbitals">Chemistry LibreTexts ↗</a>
+</details>
+<div><a href="h2.csv" download>{{ t('下载数据','Download') }} CSV ↓</a><a href="{{repo}}/tree/master/gqc-rs">Rust ↗</a></div>
+</div>
+</section>
+<script id="samples" type="application/json">{{ dict(points=points, shell=shell)|tojson }}</script>
+<section class="wrap block" id="reading">
+<div class="kicker">02 / {{ t('中英双语','Bilingual guide') }}</div>
+<div class="reading-grid">
+<div><h2>{{ t('从公式读到源码','From equations to code') }}</h2>
+<p>{{ t('GenerativeQC 用科学编译器把方法定义转换成 CPU 和 CUDA 内核。沿着同一个 H₂ 例子，先算出能量的各项贡献，再追踪程序怎样给出答案。','GenerativeQC compiles method definitions into CPU and CUDA kernels. Work out the energy of H₂ term by term and follow the calculation through the code.') }}</p>
+<a href="https://qc.jinzhezeng.group">{{ t('上游项目网站','Upstream project') }} ↗</a>
+</div>
+<ol class="chapters">
+{% for item in entries %}
+<li><a href="{{ item.file }}"><small>{{ "%02d"|format(loop.index) }}</small>{{ item.title }}</a><a class="alt" href="{{ item.alt }}" aria-label="{{t('第 %d 章英文版'|format(loop.index),'Chinese version of chapter %d'|format(loop.index))}}">{{t('EN','中文')}} ↗</a></li>
+{% endfor %}
+</ol></div></section>
+{% include 'bench.html' %}
+<section class="wrap block" id="code">
+<div class="kicker">04 / {{ t('源码地图','Source map') }}</div>
+<h2>{{ t('追踪一次计算','Trace a calculation') }}</h2>
+<p>{{ t('展开目录或按路径检索本次构建的全部 %s 个文件。点击文件名，查看对应版本的源码。'|format(count),'Browse all %s files in this build or filter by path. File links open the exact revision on GitHub.'|format(count)) }}</p>
+<div class="searchbar"><input type="search" id="search" placeholder="{{ t('按路径搜索，例如 test_rhf.cpp','Find a path, e.g. test_rhf.cpp') }}" aria-label="{{t('文件路径','File path')}}"><span role="status" id="count"></span></div>
+<div class="shortcuts">
+{% for val in ['python/generativeqc/', 'src/scf/', 'tests/native/', 'gqc-rs/'] %}<button data-path="{{val}}">{{ val }}</button>{% endfor %}<button data-path="">{{ t('全部','All') }}</button>
+</div>
+<div id="files" data-url="{{repo}}/blob/{{sha}}/"><a href="{{repo}}/tree/{{sha}}">{{ t('在 GitHub 浏览','Browse on GitHub') }} ↗</a></div>
+</section>
+{% endblock %}
