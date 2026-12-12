@@ -120,7 +120,7 @@ def check_translation(page: Page, stem: str, suffix: str) -> None:
         or switch["href"] != f"{stem}{other}.html"
     ):
         raise ValueError(f"Incorrect language or translation link in {page.name}")
-    if stem not in ("index", "correlation"):
+    if stem not in ("index", "correlation", "scan"):
         source = (HERE / "guide" / f"{stem}{suffix}.md").read_text(encoding="utf-8")
         # Guide formulas use paired $ or $$ delimiters outside backtick code.
         prose = re.sub(r"```.*?```|`[^`]*`", "", source, flags=re.DOTALL)
@@ -134,11 +134,17 @@ def main() -> None:
         p.stem for p in (HERE / "guide").glob("*.md") if not p.stem.endswith("_en")
     }
     stems = chapters | {"index", "correlation"}
+    has_engine = (OUT / "workbench/engine-manifest.json").is_file()
+    if has_engine:
+        from learning.bundle import verify_engine
+
+        verify_engine(OUT / "workbench")
+        stems.add("scan")
     pages = {p.name: Page(p) for p in OUT.glob("*.html")}
     expected = {f"{stem}{suffix}.html" for stem in stems for suffix in LANGS}
-    if len(pages) != 24 or pages.keys() != expected:
+    if len(pages) != 24 + 2 * has_engine or pages.keys() != expected:
         raise ValueError(
-            f"Expected twelve bilingual page pairs, mismatch {pages.keys() ^ expected}"
+            f"Unexpected bilingual page set, mismatch {pages.keys() ^ expected}"
         )
     revision = git("rev-parse", "HEAD").strip()
     paths = json.loads((OUT / "files.json").read_bytes())
@@ -155,7 +161,8 @@ def main() -> None:
             raise ValueError(f"{home.name} embeds different data from h2.csv")
         if home.ids["files"]["data-url"] != f"{REPO}/blob/{revision}/":
             raise ValueError(f"{home.name} uses the wrong file inventory revision")
-        if not expected.issubset(home.links + [home.name]):
+        required = expected - ({"scan.html"} if suffix else {"scan_en.html"})
+        if not required.issubset(home.links + [home.name]):
             raise ValueError(f"{home.name} does not link all bilingual pages")
         for stem in stems:
             check_translation(pages[f"{stem}{suffix}.html"], stem, suffix)

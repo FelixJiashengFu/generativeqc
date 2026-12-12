@@ -142,6 +142,7 @@ def render_language(
             home=f"index{suffix}.html",
             alt=alt,
             corr=f"correlation{suffix}.html",
+            scan=f"scan{suffix}.html",
             lang="en" if en else "zh",
             notebook="H2-en.ipynb" if en else "H2-zh.ipynb",
             has_engine=bool(engine_bytes),
@@ -165,6 +166,8 @@ def render_language(
         f"correlation{other}.html",
         physics=physics,
     )
+    if engine_bytes:
+        write("scan", f"scan{suffix}.html", f"scan{other}.html")
     for i, item in enumerate(entries):
         write(
             "article",
@@ -199,7 +202,7 @@ def main() -> None:
         "paper-hfdft-cold3-20261120-h100.svg",
     ):
         shutil.copyfile(ROOT / "assets" / name, OUT / "assets" / name)
-    for ext in ["css", "js"]:
+    for ext in ["css", "js", "mjs"]:
         for src in SITE.glob("*." + ext):
             shutil.copyfile(src, OUT / src.name)
     cohorts = load_benchmarks()
@@ -254,7 +257,7 @@ def main() -> None:
             args.executed,
         )
     print(
-        f"Built {len(chapters) * 2 + 4} pages, {len(files)} paths and {len(physics['rows'])} geometries in {OUT}"
+        f"Built {len(chapters) * 2 + 4 + 2 * bool(engine_bytes)} pages, {len(files)} paths and {len(physics['rows'])} geometries in {OUT}"
     )
 
 

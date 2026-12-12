@@ -19,9 +19,9 @@
 {% endfor %}
 </div>
 <div class="native-presets">
-<span>{{t('换个练习','Guided tasks')}}</span>
+<a class="scan-link" href="{{scan}}">{{t('实际扫描一条势能曲线','Compute a full energy scan')}} →</a>
 <a href="workbench/index.html?sample=water&amp;lang={{lang}}">{{t('水 · 比较 HF 和 PBE','Water · HF vs PBE')}} ↗</a>
-<a href="workbench/index.html?sample=oh&amp;lang={{lang}}">{{ t('OH· · 开壳层','OH radical · open shells') }} ↗</a>
+<a href="workbench/index.html?sample=oh&amp;lang={{lang}}">{{ t('OH 自由基 · 开壳层','OH radical · open shells') }} ↗</a>
 <a href="workbench/index.html?sample=normal&amp;lang={{lang}}">{{ t('H₂ · 优化与振动','H₂ · optimize and vibrate') }} ↗</a>
 </div>
 </div>

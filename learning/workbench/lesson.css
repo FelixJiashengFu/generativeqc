@@ -21,3 +21,26 @@
  #tutorial>div a{padding:.4rem .55rem}
  .workspace .panel{overflow-wrap:anywhere}
 }
+#study-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem .9rem;margin:0 0 1.05rem}
+#study-actions button{padding:.55rem .9rem;font-size:.87rem}
+#quick-run{background:#155745;color:white}
+#study-actions button:disabled{opacity:.5;cursor:wait}
+#study-actions .quick-progress{flex:1 1 240px;font-size:.84rem;color:#316150;overflow-wrap:anywhere}
+#study-history{font-size:.85rem;padding-block:.7rem;border-top:1px solid var(--edge)}
+#study-history .summary-table{overflow:auto;margin:.7rem 0;max-height:315px}
+#study-history table{width:100%;white-space:nowrap;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#study-history th,#study-history td{font-size:.82rem;text-align:right;border-bottom:1px solid var(--edge);padding:.45rem}
+#study-history th{position:sticky;top:0;background:#ebf3ec}
+#study-history button{margin:.3rem .4rem 0 0}
+#tutorial{margin-bottom:.8rem}
+.top{position:relative}
+main>.intro{margin-bottom:1rem}
+main>.intro h1{font-size:clamp(1.55rem,3.25vw,2.4rem)}
+main{padding-top:1.4rem}
+@media(max-width:700px){
+ #study-actions .quick-progress{flex-basis:100%}
+ .intro .subtitle{font-size:.92rem}
+ #tutorial p{font-size:.92rem}
+ .top{align-items:start}
+ .workspace .actions button{min-height:42px}
+}

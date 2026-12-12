@@ -78,7 +78,7 @@ def install_engine(source: Path, target: Path, revision: str) -> int:
     if any(p.is_symlink() for p in source.rglob("*")):
         raise ValueError("The workbench distribution must be self-contained")
     shutil.copytree(source, target)
-    for asset in ("lesson.css", "lesson.mjs"):
+    for asset in ("lesson.css", "lesson.mjs", "history.mjs"):
         shutil.copyfile(SITE / asset, target / asset)
 
     # Add the optional lesson at the editor's initialization boundary. No changes
@@ -93,11 +93,35 @@ def install_engine(source: Path, target: Path, revision: str) -> int:
         "const savedSession = readStorage(sessionKey);": "const savedSession = lesson ? JSON.stringify(lesson) : readStorage(sessionKey);",
         "if (!restored) xyz.value = presets.water;": "if (!restored) xyz.value = presets.water;\nif (lesson) { checkbox.checked=true; vibrationToggle.checked=lesson.vibrations; }",
     }
+    edits['    recordLog(job, started, "Converged", result);'] = (
+        '    recordLog(job, started, "Converged", result);\n    recordLesson(job,result);'
+    )
+    edits["updateGeometry(); editorMode(); initialize();"] = (
+        "updateGeometry(); editorMode(); initialize();\n"
+        "if (lesson) view.studyPose(lesson.yaw,lesson.zoom);"
+    )
+    viewer = target / "molecule.mjs"
+    original = viewer.read_text(encoding="utf-8")
+    boundary = "    holdFit() { retainFrame = true; },"
+    if original.count(boundary) != 1:
+        raise ValueError("Review study camera hook after upstream viewer changes")
+    viewer.write_text(
+        original.replace(
+            boundary,
+            boundary
+            + """
+    studyPose(angle, factor) {
+      yaw = angle; pitch = -.22; zoom = factor; draw();
+    },""",
+        ),
+        encoding="utf-8",
+    )
     for before, after in edits.items():
         if text.count(before) != 1:
             raise ValueError(f"Recheck upstream workbench initialization at {before}")
         text = text.replace(before, after)
     prefix = 'import {lesson, requestedLanguage} from "./lesson.mjs";\n'
+    prefix += 'import {recordLesson} from "./history.mjs";\n'
     app.write_text(prefix + text, encoding="utf-8")
     page = target / "index.html"
     html = page.read_text(encoding="utf-8")

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{t('分子势能扫描','Molecular energy scans')}}{% endblock %}
+{% block extra %}
+<link rel="stylesheet" href="scan.css">
+<script type="module" src="scan.mjs"></script>
+{% endblock %}
+{% block main %}
+<div class="wrap series" data-revision="{{sha}}">
+<div class="kicker">CPU / WASM · STO-3G</div>
+<h1>{{t('分子势能扫描','Molecular energy scans')}}</h1>
+<p class="deck">{{t('选择一条扫描路径，浏览器会为每个构型做一次单点计算。拖动结构可以旋转视角。','Choose a scan path. Your browser computes each geometry separately. Drag the structure to rotate it.')}}</p>
+<div class="scan-intro">
+<form id="scan-settings">
+<fieldset id="scan-inputs">
+<legend>{{t('扫描设置','Scan settings')}}</legend>
+<div class="scan-fields">
+<label>{{t('分子与坐标','Molecule and coordinate')}}
+<select id="scan-path">
+<option value="water">{{t('水 · H–O–H 键角','Water · H–O–H angle')}}</option>
+<option value="umbrella">{{t('氨 · 伞式反转','Ammonia · umbrella inversion')}}</option>
+<option value="hydrogen">{{ t('氢 · H–H 键长','Hydrogen · H–H length') }}</option>
+</select></label>
+<label>{{t('方法','Method')}}<select id="scan-method">
+<option value="rhf">RHF</option><option value="mp2">MP2</option><option value="pbe-rks">PBE</option>
+</select></label>
+<label><span id="start-label">{{t('起点','Start')}}</span><input type="number" id="scan-start" required></label>
+<label><span id="end-label">{{t('终点','End')}}</span><input type="number" id="scan-end" required></label>
+<label>{{t('构型数','Points')}}<select id="scan-count"><option>5</option><option selected>9</option><option>17</option><option>33</option></select></label>
+<label>{{t('第二条曲线','Second curve')}}<select id="scan-compare">
+<option value="">{{t('不添加','None')}}</option><option value="rhf">RHF</option><option value="mp2" selected>MP2</option><option value="pbe-rks">PBE</option>
+</select></label>
+</div></fieldset>
+<p id="path-note"></p>
+<div class="scan-actions"><button id="scan-run" type="submit">{{t('开始计算','Calculate')}} →</button>
+<button id="scan-stop" hidden type="button">{{t('停止','Stop')}}</button>
+<span id="scan-work"></span></div>
+<progress id="scan-progress" hidden aria-label="{{t('计算进度','Calculation progress')}}"></progress>
+<p id="scan-status" role="status">{{ t('首次计算需要下载约','First run downloads about') }} {{engine_size}} MiB{{t(' 的原生引擎，分子坐标留在本地。',' of engine data. Coordinates stay on this device.')}}</p>
+</form>
+<figure class="geometry-card">
+<figcaption><b id="mol-name"></b><span id="mol-value"></span></figcaption>
+<div class="geo-view" tabindex="0" aria-label="{{ t('三维结构，用方向键旋转','3D molecule, rotate with arrow keys') }}"><canvas id="scan-geometry"></canvas></div>
+<div class="preview-row"><label for="scan-index">{{t('构型','Geometry')}} <span id="scan-selected"></span></label>
+<input type="range" id="scan-index" min="0" max="8" value="4" step="1"></div>
+<div class="geo-links">
+<button id="save-one" type="button">{{t('导出 XYZ','Save XYZ')}} ↓</button>
+<a id="inspect-one" href="workbench/index.html">{{t('带入工作台','Open workbench')}} ↗</a>
+</div>
+</figure>
+</div>
+<section id="scan-output" hidden>
+<div class="series-heading"><h2>{{t('相对能量','Relative energies')}}</h2><div>
+<button id="save-scan">{{t('下载结果','Save results')}} CSV ↓</button>
+<button id="save-frames">{{t('全部构型','All frames')}} XYZ ↓</button></div></div>
+<p>{{t('每条曲线以各自的最低采样能量为零点。图上的连线只引导读数。点击图中数据点或表格中的坐标可以查看对应结构。','Each curve uses its own lowest sampled energy as zero. Lines guide the eye. Choose a point or table coordinate to inspect its geometry.')}}</p>
+<div id="scan-minima"></div>
+<figure class="scan-paper">
+<svg id="scan-plot" role="img" aria-label="{{t('已计算的相对能量曲线','Computed relative energies')}}"></svg>
+<figcaption id="scan-axis"></figcaption></figure>
+<div class="scan-data"><table id="scan-table"></table></div>
+</section>
+<section class="scan-help">
+<h2>{{t('如何解释这条曲线？','What can the scan tell us?')}}</h2>
+<p id="scan-hint"></p>
+<p>{{t('除了所选坐标及其几何约束，其他自由度没有再优化。最低采样点不一定是平衡结构。若最低点出现在端点，请在允许范围内扩大区间或重新选点。MP2 使用 RHF 参考，PBE 使用第 3 级积分网格。','No degrees of freedom are optimized outside the specified geometry construction. A sampled minimum need not be an equilibrium. If it is at an endpoint, try changing the interval within the allowed range. MP2 uses an RHF reference. PBE uses grid level 3.')}}</p>
+<a href="{{entries[3].file}}">{{t('复习力与梯度','Review forces and gradients')}} →</a> · <a href="{{corr}}">{{t('比较 H₂ 的 FCI 极限','Compare with H₂ FCI')}} →</a>
+</section>
+</div>
+{% endblock %}

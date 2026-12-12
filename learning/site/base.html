@@ -18,7 +18,7 @@
 <a href="{{corr}}">{{t('解离与振动','Dissociation')}}</a>
 <a href="{{home}}#reading">{{t('双语导读','Chapters')}}</a>
 <a href="{{home}}#bench">{{t('GPU 基准','GPU data')}}</a>
-<a href="{{home}}#code">{{t('源码','Source')}}</a>
+{% if has_engine %}<a href="{{scan}}">{{t('势能扫描','Scans')}}</a>{% else %}<a href="{{home}}#code">{{t('源码','Source')}}</a>{% endif %}
 {% if has_engine %}<a class="go-native" href="workbench/index.html?lang={{lang}}">{{t('工作台','Workbench')}} ↗</a>{% endif %}
 </nav>
 <div class="tools"><a id="language" href="{{ alt }}" lang="{{ t('en','zh-Hans') }}">{{ t('English','中文') }}</a><a href="{{ repo }}">GitHub ↗</a></div>
