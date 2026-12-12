@@ -13,13 +13,50 @@
 
 **How can the H–H bond shorten if the net force is zero?** Put the nuclei at $z=\pm 0.7$ bohr. Each feels an equal force toward the other, so the distance can decrease while the centre of mass stays still.
 
-This study edition forks [jinzhezenggroup/generativeqc](https://github.com/jinzhezenggroup/generativeqc). It retains the original engine and adds a bilingual guide, an interactive H₂ experiment, an independent Rust solver and an explorer for the archived GPU measurements.
+This study edition forks [jinzhezenggroup/generativeqc](https://github.com/jinzhezenggroup/generativeqc). It retains the upstream engine and adds interactive browser calculations, executable notebooks, an independent Rust example and numerical checks of archived GPU results.
 
 [![Explore orbital overlap, energy and force](learning/h2_en.png)](https://felixjiashengfu.github.io/generativeqc/index_en.html)
 
 Shorten the bond from **1.40** to **1.00 bohr** and watch the sign of the force on the right nucleus. Switch to the empty antibonding orbital to see the node. Both electrons still occupy the bonding orbital in the RHF energy and force calculation.
 
-## Eight chapters
+## Run a calculation in the browser
+
+The workbench loads C++ compiled from this repository as WebAssembly. Calculations run in a local browser worker. No Python or CUDA installation is needed.
+
+| Open | Experiment | Export |
+|---|---|---|
+| [**Native workbench**](https://felixjiashengfu.github.io/generativeqc/workbench/index.html?lang=en) | Enter XYZ or SMILES. Inspect 3D structures, compute energies, optimize geometries or sample orbitals. | XYZ · Cube · JSON · log |
+| [**Potential scans**](https://felixjiashengfu.github.io/generativeqc/scan_en.html) | Vary the H–H distance, the H–O–H angle or the NH₃ inversion height. Compare up to two of RHF, MP2 and PBE. | CSV · Multi-frame XYZ |
+| [**Dissociation and vibrations**](https://felixjiashengfu.github.io/generativeqc/correlation_en.html) | Explore Rust data, change configuration mixing and compare harmonic wavenumbers of H₂, HD and D₂. | [741 points](https://felixjiashengfu.github.io/generativeqc/correlation.csv) · [9 estimates](https://felixjiashengfu.github.io/generativeqc/vibrations.csv) |
+| [**GPU archive**](https://felixjiashengfu.github.io/generativeqc/index_en.html#bench) | Trace 128 timing pairs to numerical thresholds and the exact call with each peak error. | [CSV](https://felixjiashengfu.github.io/generativeqc/gpu-cases.csv) |
+
+[![Ammonia inversion with 17 geometries and two potential curves](learning/umbrella_en.png)](https://felixjiashengfu.github.io/generativeqc/scan_en.html?path=umbrella)
+
+**Reproduce the plot.** Choose ammonia, 17 points, RHF and MP2. Keep the interval from −0.60 to +0.60 Å and select Calculate. Mirror geometries should have equal energies at fixed 1.012 Å N–H lengths. Each curve uses its own sampled minimum as zero, while the table retains absolute energies. This is a constrained profile.
+
+<details>
+<summary>Inspect the HOMO of water and export the orbital</summary>
+
+[Load the water example](https://felixjiashengfu.github.io/generativeqc/workbench/index.html?lang=en&sample=water) · Run a single point, choose MO 5 · HOMO and rotate the isosurface. The two colors represent opposite signs of the amplitude. Use Download Cube to export the orbital.
+
+![Water HOMO and forces in the workbench](learning/water_en.png)
+
+</details>
+
+<details>
+<summary>Why do MP2 and FCI predict opposite forces at 6 bohr?</summary>
+
+[![RHF, MP2 and FCI comparison](learning/dissociation_en.png)](https://felixjiashengfu.github.io/generativeqc/correlation_en.html?r=6.00)
+
+The shrinking orbital gap makes the MP2 correction too large. Move to 8 bohr and watch MP2 fall below FCI in this minimal basis. Chapter 9 derives the two-state Hamiltonian.
+
+</details>
+
+## Ten bilingual chapters
+
+[**Editable notebook**](learning/notebooks/H2-en.ipynb) · [Download the executed copy](https://felixjiashengfu.github.io/generativeqc/executed-H2-en.ipynb) · [Reproduction steps](learning/README.md)
+
+Each language has 18 executable cells. A clean kernel runs each notebook and the site displays its actual output alongside the corresponding code.
 
 | Chapter | Try it yourself |
 |---|---|
@@ -31,6 +68,8 @@ Shorten the bond from **1.40** to **1.00 bohr** and watch the sign of the force 
 | 06 [From an equation to a computational kernel](learning/guide/06-compiler_en.md) | Execute the same contraction with TensorIR |
 | 07 [Reading GPU benchmarks](learning/guide/07-benchmarks_en.md) | Recompute cold and warm speedups from the CSVs |
 | 08 [Trace an H₂ single point through the source](learning/guide/08-source-map_en.md) | Follow a force request from Python into C++ |
+| 09 [Which curve can we trust as H₂ dissociates?](learning/guide/09-dissociation_en.md) | Diagonalize the singlet block and check the antibonding occupation |
+| 10 [Predicting H₂, HD and D₂ vibrations from curvature](learning/guide/10-isotopes_en.md) | Estimate isotope shifts from reduced mass |
 
 [Reading list and reproducibility](learning/README.md) · [Upstream documentation](docs/index.md) · [Upstream WebAssembly workbench](docs/user/web_workbench.md)
 
@@ -41,6 +80,8 @@ With stable Rust, run these commands at the repository root. The example uses on
 ```bash
 cargo run --locked --quiet --manifest-path gqc-rs/Cargo.toml -- 1.40
 cargo run --locked --quiet --manifest-path gqc-rs/Cargo.toml -- scan > h2.csv
+cargo run --locked --quiet --manifest-path gqc-rs/Cargo.toml -- compare 1.40
+cargo run --locked --quiet --manifest-path gqc-rs/Cargo.toml -- minima
 cargo test --locked --manifest-path gqc-rs/Cargo.toml
 ```
 
@@ -49,7 +90,7 @@ r_bohr,energy_hartree,force_hartree_per_bohr
 1.4,-1.11671432517577,-0.02845405716297
 ```
 
-The [Rust solver](gqc-rs/) covers singlet H₂ in the RHF/STO-3G bonding state and uses a five-point force stencil. The [independent check](gqc-rs/check_pyscf.py) compares 341 samples with PySCF energies and analytic gradients. The minimum at 1.35 bohr depends on the model, basis and 0.01 bohr grid. RHF gives an incorrect dissociation limit. [CSV ↓](https://felixjiashengfu.github.io/generativeqc/h2.csv)
+The [Rust example](gqc-rs/) implements RHF, MP2 and FCI for neutral singlet H₂ in a minimal basis. The [original 341-point RHF file](https://felixjiashengfu.github.io/generativeqc/h2.csv) remains available. An [independent check](gqc-rs/check_correlation.py) compares 2,223 energy and force pairs with PySCF across 741 distances. FCI is exact only within this basis. Harmonic estimates omit anharmonic corrections.
 
 ## Reading the archived results
 

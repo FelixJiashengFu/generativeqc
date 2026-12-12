@@ -12,42 +12,21 @@ import math
 import re
 import shutil
 import subprocess
-import threading
-from collections.abc import Iterator
-from contextlib import contextmanager
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from playwright.sync_api import Page, expect, sync_playwright
 
 if __package__:
+    from .preview import serve
     from .verify_scans import verify_export
 else:
+    from preview import serve
     from verify_scans import verify_export
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "build" / "study"
 PAGE_URL = "https://felixjiashengfu.github.io/generativeqc/"
-
-
-class Quiet(SimpleHTTPRequestHandler):
-    def log_message(self, format: str, *args: object) -> None:
-        pass
-
-
-@contextmanager
-def serve() -> Iterator[str]:
-    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=str(OUT)))
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    try:
-        yield f"http://127.0.0.1:{server.server_port}/"
-    finally:
-        server.shutdown()
-        server.server_close()
-        thread.join()
 
 
 def check_widths(
@@ -212,7 +191,11 @@ def check_scans(page: Page, base: str, revision: str) -> None:
     el("#scan-table tbody tr").nth(2).locator("button").click()
     e = float(el("#scan-table tbody tr").nth(2).locator("td").nth(1).inner_text())
     el("#inspect-one").click()
-    expect(el('#engine[data-state="ready"]')).to_be_visible(timeout=90000)
+    expect(el("#engine")).to_have_attribute(
+        "data-state", re.compile("^(ready|error)$"), timeout=90000
+    )
+    if el("#engine").get_attribute("data-state") != "ready":
+        raise AssertionError(el("#job-status").inner_text())
     expect(el("#method")).to_have_value("pbe")
     el("#quick-run").click()
     expect(el("#metrics strong")).to_have_count(3)
@@ -231,7 +214,11 @@ def check_engine(page: Page, base: str) -> None:
         ("normal", -1.117505885),
     ):
         page.goto(base + "workbench/index.html?lang=en&sample=" + sample + "&r=1.4")
-        expect(el('#engine[data-state="ready"]')).to_be_visible(timeout=90000)
+        expect(el("#engine")).to_have_attribute(
+            "data-state", re.compile("^(ready|error)$"), timeout=90000
+        )
+        if el("#engine").get_attribute("data-state") != "ready":
+            raise AssertionError(el("#job-status").inner_text())
         expect(el("#multiplicity")).to_have_value("2" if sample == "oh" else "1")
         action = "#quick-optimize" if sample == "normal" else "#quick-run"
         el(action).click()
@@ -284,6 +271,14 @@ def run(base: str, webgl: bool) -> None:
         expect.set_options(timeout=12000)
         p.on("pageerror", lambda err: problems.append(str(err)))
         p.on(
+            "requestfailed",
+            lambda r: (
+                print("Request failed", r.url, r.failure, flush=True)
+                if "ERR_ABORTED" not in str(r.failure)
+                else None
+            ),
+        )
+        p.on(
             "console",
             lambda msg: problems.append(msg.text) if msg.type == "error" else None,
         )
@@ -310,6 +305,11 @@ def run(base: str, webgl: bool) -> None:
         for source in sorted((ROOT / "learning" / "guide").glob("*.md")):
             p.goto(base + source.stem + ".html")
             expect(p.locator("article h1")).to_have_count(1)
+            expect(p.locator("article .recorded").first).to_be_visible()
+            p.locator("article .recorded summary").first.click()
+            expect(p.locator("article .recorded pre").first).to_be_visible()
+            p.locator("article .solution summary").click()
+            expect(p.locator("article .solution p")).to_be_visible()
             check_widths(p)
         browser.close()
         if problems:
@@ -328,5 +328,5 @@ if __name__ == "__main__":
     if cli.public:
         run(PAGE_URL, cli.webgl)
     else:
-        with serve() as local:
+        with serve(OUT) as local:
             run(local, cli.webgl)
