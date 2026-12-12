@@ -39,10 +39,12 @@ from pathlib import Path
 
 pack = json.loads(Path("data/basis_pack.json").read_text())
 h = pack["bases"]["sto-3g"]["elements"]["1"][0]
-terms = list(zip(map(float, h["exponents"]), map(float, h["coefficients"])))
+terms = list(
+    zip(map(float, h["exponents"]), map(float, h["coefficients"]), strict=True)
+)
 
 
-def overlap(r):
+def overlap(r: float) -> float:
     return sum(
         c * d * (2 * sqrt(a * b) / (a + b)) ** 1.5 * exp(-a * b * r * r / (a + b))
         for a, c in terms

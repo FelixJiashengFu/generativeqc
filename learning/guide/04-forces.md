@@ -19,12 +19,12 @@ $$
 下面复现[原生测试](../../tests/native/test_rhf.cpp)的思路。间距改变 $h=10^{-4}$ bohr，左右核各移动 $h/2$。中心差分的截断误差对光滑曲线为 $O(h^2)$，步长太小时两次能量相减会放大舍入误差和收敛误差。
 
 ```python
-from generativeqc import Calculator
+from generativeqc import Calculator, Result
 
 calc = Calculator(method="rhf", basis="sto-3g", device="cpu")
 
 
-def evaluate(r, props=("energy",)):
+def evaluate(r: float, props: tuple[str, ...] = ("energy",)) -> Result:
     atoms = [("H", (0.0, 0.0, -r / 2)), ("H", (0.0, 0.0, r / 2))]
     return calc.singlepoint(atoms, properties=props)
 

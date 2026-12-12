@@ -38,12 +38,13 @@ $$
 ```python
 import json
 from pathlib import Path
+
 import numpy as np
 from pyscf import gto, scf
 
 pack = json.loads(Path("data/basis_pack.json").read_text())
 s = pack["bases"]["sto-3g"]["elements"]["1"][0]
-pairs = zip(s["exponents"], s["coefficients"])
+pairs = zip(s["exponents"], s["coefficients"], strict=True)
 basis = {"H": [[0, *[[float(a), float(c)] for a, c in pairs]]]}
 mol = gto.M(atom="H 0 0 -0.7; H 0 0 0.7", unit="Bohr", basis=basis, verbose=0)
 mf = scf.RHF(mol).run(conv_tol=1e-13)

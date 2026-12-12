@@ -28,7 +28,7 @@ jobs:
             tools pyproject.toml .github/workflows/study-lessons.yml learning/build_cpu.sh \
             learning/kernel.txt > "$RUNNER_TEMP/inputs"
           echo "key=study-linux-x64-24.04-$(sha256sum "$RUNNER_TEMP/inputs" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: native
         with:
           key: ${{ steps.source.outputs.key }}
@@ -45,6 +45,12 @@ jobs:
           sudo apt-get update -o Acquire::Retries=3
           sudo apt-get install -y ccache ninja-build nlohmann-json3-dev libarchive-dev libssl-dev
           bash learning/build_cpu.sh
+      - name: Cache compiled CPU library before the notebook check
+        if: steps.native.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.source.outputs.key }}
+          path: build/libgenerativeqc.so*
       - name: Run both notebooks from scratch
         run: |
           test -s build/libgenerativeqc.so

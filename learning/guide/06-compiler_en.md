@@ -17,7 +17,7 @@ shape = (1, 1, 1, 1)
 g = np.full(shape, 0.181257914143585)
 ei = np.array([-0.57820298])
 ea = np.array([0.67026776])
-feeds = dict(g=g, x=g, ei=ei, ej=ei, ea=ea, eb=ea)
+feeds = {"g": g, "x": g, "ei": ei, "ej": ei, "ea": ea, "eb": ea}
 out = execute(energy_program(shape), feeds).outputs
 print(out)
 assert abs(float(out["opposite_spin"]) + 0.01315787) < 1e-8

@@ -10,19 +10,24 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parent.parent
 GUIDE = ROOT / "learning" / "guide"
 GIT = "https://github.com/FelixJiashengFu/generativeqc/blob/master/"
-BOOTSTRAP = """from pathlib import Path
-import os
+BOOTSTRAP = """import os
 import sys
+from pathlib import Path
 
 # Start Jupyter in the project directory or any of its children.
 here = Path.cwd()
 root = next(
-    (p for p in (here, *here.parents) if (p / "data/basis_pack.json").is_file()
-     and (p / "learning/guide").is_dir()),
+    (
+        p
+        for p in (here, *here.parents)
+        if (p / "data/basis_pack.json").is_file() and (p / "learning/guide").is_dir()
+    ),
     None,
 )
 if root is None:
-    raise FileNotFoundError("Open this notebook inside the GenerativeQC study checkout.")
+    raise FileNotFoundError(
+        "Open this notebook inside the GenerativeQC study checkout."
+    )
 os.chdir(root)
 sys.path.insert(0, str(root / "python"))
 """

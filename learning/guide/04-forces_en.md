@@ -19,12 +19,12 @@ The right-hand force along $z$ equals the negative slope of the entire bond curv
 This follows the [native test](../../tests/native/test_rhf.cpp). Change the separation by $h=10^{-4}$ bohr, moving each atom by $h/2$. The central difference has $O(h^2)$ truncation error on a smooth curve. Very small steps amplify the effect of rounding and convergence errors when we subtract two nearly identical energies.
 
 ```python
-from generativeqc import Calculator
+from generativeqc import Calculator, Result
 
 calc = Calculator(method="rhf", basis="sto-3g", device="cpu")
 
 
-def evaluate(r, props=("energy",)):
+def evaluate(r: float, props: tuple[str, ...] = ("energy",)) -> Result:
     atoms = [("H", (0.0, 0.0, -r / 2)), ("H", (0.0, 0.0, r / 2))]
     return calc.singlepoint(atoms, properties=props)
 
