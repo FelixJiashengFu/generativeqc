@@ -5,119 +5,103 @@
   </picture>
 </p>
 
-<h1 align="center">GenerativeQC</h1>
+<h1 align="center">量子化学学习版</h1>
 
-<p align="center">
-  <a href="https://codecov.io/gh/jinzhezenggroup/generativeqc"><img src="https://codecov.io/gh/jinzhezenggroup/generativeqc/graph/badge.svg" alt="Codecov"></a>
-</p>
+**简体中文** · [English](README_en.md) · [**在线实验**](https://felixjiashengfu.github.io/generativeqc/) · [Rust](gqc-rs/README.md) · [源码地图](https://felixjiashengfu.github.io/generativeqc/#code) · [arXiv](https://arxiv.org/abs/2611.24744)
 
-GenerativeQC is a GPU-accelerated quantum chemistry program. Its
-[scientific compiler](docs/developer/compiler_architecture.md) turns
-declarative method definitions into specialized CPU and CUDA kernels. One
-native library serves Python, C, C++, the standalone CLI, and a
-[browser WebAssembly workbench](docs/user/web_workbench.md).
+[![Study edition](https://github.com/FelixJiashengFu/generativeqc/actions/workflows/study.yml/badge.svg?branch=master)](https://github.com/FelixJiashengFu/generativeqc/actions/workflows/study.yml) [![License](https://img.shields.io/badge/license-GPL--3.0%2B-006b63)](LICENSE)
 
-## Highlights
+**两个氢核合力为零，为什么键长还会改变？** 把氢核放在 $z=\pm 0.7$ bohr。右核受到向左的力，左核受到大小相等、方向相反的力。分子质心可以不动，两个核仍会相互靠近。
 
-- **Analytic forces through CCSD(T)/CBS.** Compute energies and forces with HF,
-  DFT, and [DF-CCSD(T)/CBS](docs/user/ccsdt_cbs.md). Selected DFT methods also
-  support analytic [Hessians and Hessian-vector products](docs/user/hessians.md).
-- **Custom exchange–correlation functionals.** Compile
-  [semilocal expressions](docs/developer/custom_xc_expressions.md#capability-boundary)
-  for self-consistent DFT and analytic forces on supported CPU and CUDA paths.
-- **Reusable batches.** [Prepare a batch](docs/user/batched_hf.md) once, reuse
-  calculation plans, and warm-start from compatible densities.
+本仓库 Fork 自 [jinzhezenggroup/generativeqc](https://github.com/jinzhezenggroup/generativeqc)。上游用科学编译器把量子化学方法转成 CPU 和 CUDA 内核。本学习版保留上游计算引擎，新增中英文导读、H₂ 交互实验、独立 Rust 求解器和可复核的 GPU 数据浏览器。
 
-For 64 HF/DFT energy-and-force cases (3–96 atoms), GenerativeQC had a lower
-median runtime than GPU4PySCF in every case on both GPUs, cold and warm.
+[![拖动核间距，比较轨道、总能量和力](learning/h2.png)](https://felixjiashengfu.github.io/generativeqc/)
 
-| GPU | Median cold speedup | Median warm speedup |
-| --- | ---: | ---: |
-| NVIDIA H100 | 3.16× | 2.93× |
-| NVIDIA RTX 5090 | 2.16× | 2.62× |
+先把键长从 **1.40** 压到 **1.00 bohr**，留意右核受力的正负号。切换到反键轨道时，核间会出现节点。轨道切换只影响图像，能量和力仍对应两个电子占据成键轨道的 RHF 解。
 
-On the RTX 5090, the 96-atom Direct ωB97M-V case took 12.65 s warm versus
-119.13 s in GPU4PySCF (**9.42× speedup**). [Benchmark details](#benchmarks).
+## 八章导读
 
-## Install
+| 章节 | 可以亲手验证的内容 |
+|---|---|
+| 01 [氢分子的第一次单点计算](learning/guide/01-single-point.md) | 分清核坐标、键长和自旋多重度 |
+| 02 [从高斯函数到分子轨道](learning/guide/02-basis.md) | 把六个原始高斯函数收缩为两个基函数 |
+| 03 [自洽场与能量账本](learning/guide/03-scf.md) | 手算一电子能、库仑能和核间排斥能 |
+| 04 [力、梯度与键长扫描](learning/guide/04-forces.md) | 用有限差分复核受力方向 |
+| 05 [从 DFT 到电子相关](learning/guide/05-methods.md) | 用一个激发项复算 MP2 修正 |
+| 06 [从方法定义到计算内核](learning/guide/06-compiler.md) | 在 TensorIR 中执行同一个求和式 |
+| 07 [如何读懂 GPU 基准测试](learning/guide/07-benchmarks.md) | 重算冷启动和热运行的加速比 |
+| 08 [沿着一次 H₂ 单点计算读源码](learning/guide/08-source-map.md) | 追踪 Python 请求怎样交给 C++ 求力 |
 
-From the repository root, choose a CPU or CUDA build.
+[配套教材和复现步骤](learning/README.md) · [上游文档](docs/index.md) · [上游 WebAssembly 工作台](docs/user/web_workbench.md)
 
-**CPU**
+## 本地复算 H₂
+
+安装稳定版 Rust 后，在仓库根目录运行以下命令。这个例子只依赖标准库。
 
 ```bash
+cargo run --locked --quiet --manifest-path gqc-rs/Cargo.toml -- 1.40
+cargo run --locked --quiet --manifest-path gqc-rs/Cargo.toml -- scan > h2.csv
+cargo test --locked --manifest-path gqc-rs/Cargo.toml
+```
+
+```csv
+r_bohr,energy_hartree,force_hartree_per_bohr
+1.4,-1.11671432517577,-0.02845405716297
+```
+
+[Rust 求解器](gqc-rs/)只处理单重态 H₂ 的 RHF/STO-3G 成键解，用五点差分求右核的力。[独立检查](gqc-rs/check_pyscf.py)把 341 个点与 PySCF 的能量及解析梯度逐一比较。0.01 bohr 网格上的最低能量出现在 1.35 bohr。这个数取决于模型、基组和网格，拉伸到解离区时 RHF 会失真。 [CSV ↓](https://felixjiashengfu.github.io/generativeqc/h2.csv)
+
+## 使用完整的 GenerativeQC
+
+上游支持 HF、Kohn–Sham DFT、MP2、CCSD、CCSD(T) 和 GFN2-xTB 等方法。不同方法与硬件支持的性质不同，先查看 [方法表](docs/user/methods.md) 和 `Calculator.capabilities`。如果你准备使用多种分子、基组或解析导数，请安装原生引擎。
+
+### 安装与单点计算
+
+源码构建需要 Python 3.10+、CMake 3.24+ 和 C++20 编译器。按[安装指南](docs/user/installation.md)准备工具链。在仓库根目录、已激活的虚拟环境中选择一种构建方式。
+
+```bash
+# CPU
 GENERATIVEQC_ENABLE_CUDA=OFF python -m pip install .
+
+# NVIDIA RTX 5090 示例，需有相应的驱动和 CUDA 工具链
+CUDACXX=/path/to/cuda/bin/nvcc GENERATIVEQC_CUDA_ARCHITECTURES=120 python -m pip install .
 ```
-
-**CUDA** (RTX 5090 example)
-
-```bash
-CUDACXX=/path/to/cuda/bin/nvcc \
-GENERATIVEQC_CUDA_ARCHITECTURES=120 \
-python -m pip install .
-```
-
-Use architecture `90` for H100 or `89` for Ada GPUs. The
-[installation guide](docs/user/installation.md) covers prerequisites and
-environment setup; the [CMake build guide](docs/developer/build.md) covers the
-standalone CLI and native SDK.
-
-## Python quick start
-
-Calculate the energy and analytic forces of H₂. Coordinates are in Bohr,
-energy is in Hartree, and forces are in Hartree/Bohr. Use `device="cuda"`
-to run the same example with a CUDA build.
 
 ```python
 from generativeqc import Calculator
 
 calc = Calculator(method="rhf", basis="sto-3g", device="cpu")
-result = calc.singlepoint([
-    ("H", (0.0, 0.0, -0.7)),
-    ("H", (0.0, 0.0, 0.7)),
-], properties=("energy", "forces"))
-
-print(result.energy)
-print(result.forces)
+result = calc.singlepoint(
+    [("H", (0., 0., -0.7)), ("H", (0., 0., 0.7))],
+    properties=("energy", "forces"),
+)
+print(result.energy, result.forces, result.executed_backend)
 ```
 
-The [quick start](docs/user/quickstart.md) explains charge, spin, and property
-requests.
+坐标用 bohr，能量用 Hartree，力用 Hartree/bohr。对照 [SDK 参考值](tests/native/test_basis_catalog_sdk.cpp) 和 [Python 测试](tests/python/test_calculator.py)。处理多个构型时，可以[预备批次并复用执行计划](docs/user/batched_hf.md)。
 
-## Benchmarks
+### 从方法定义到程序
 
-The matrix covers eight HF/DFT methods, Direct and density-fitted execution,
-and both cold and warm energy-and-force calls. Each table entry is the median
-of 64 per-case speedup ratios. Each GPU used its own recorded source revision,
-with three fresh processes per engine and case. Cold timings include setup;
-warm timings reuse prepared state at the same geometry.
+| 问题 | 入口 |
+|---|---|
+| 积分和张量如何生成计算内核？ | [科学编译器](docs/developer/compiler_architecture.md) · [自定义交换关联泛函](docs/developer/custom_xc_expressions.md) |
+| 怎样请求解析力和更高阶导数？ | [DF-CCSD(T)/CBS](docs/user/ccsdt_cbs.md) · [Hessian 与向量积](docs/user/hessians.md) |
+| 想从 C、C++ 或命令行调用？ | [CMake 与 SDK](docs/developer/build.md) · [原生接口](docs/reference/native_api.md) · [命令行](docs/user/native_cli.md) |
 
-[![RTX 5090: cold and warm times for HF/DFT energies and analytic forces](assets/paper-hfdft-cold3-rtx5090.svg)](assets/paper-hfdft-cold3-rtx5090.svg)
+## GPU 基准与精度
 
-The [RTX 5090 report](benchmarks/results/paper-hfdft-cold3-20261115/README.md)
-and [H100 report](benchmarks/results/paper-hfdft-cold3-20261120/README.md) ([plot](assets/paper-hfdft-cold3-20261120-h100.svg)) include
-recorded revisions, timing tables, and independent energy and force checks,
-including cases that missed the accuracy thresholds. See the
-[benchmark archive](benchmarks/results/README.md) for other workloads,
-including the [DF-CCSD(T)/CBS alkane series](benchmarks/results/cbs-routine-standard-20261025/README.md).
+[切换 128 组条件查看实际耗时](https://felixjiashengfu.github.io/generativeqc/#bench)。下表来自上游记录，分别统计每张卡上 64 组能量与力计算的耗时比中位数。每组用 GPU4PySCF 的耗时除以 GenerativeQC 的耗时。冷启动包含准备工作，热运行在相同几何下复用准备好的状态。
 
-## Methods
+| 上游批次 | 冷启动 | 热运行 | 原图 |
+|---|---:|---:|---|
+| [RTX 5090](benchmarks/results/paper-hfdft-cold3-20261115/README.md) | 2.16× | 2.62× | [SVG](assets/paper-hfdft-cold3-rtx5090.svg) |
+| [H100](benchmarks/results/paper-hfdft-cold3-20261120/README.md) | 3.16× | 2.93× | [SVG](assets/paper-hfdft-cold3-20261120-h100.svg) |
 
-GenerativeQC includes HF, Kohn–Sham DFT, MP2, CCSD, CCSD(T), and GFN2-xTB.
-Run `generativeqc methods` or browse the [method guide](docs/user/methods.md) to
-pick a selector. Use `Calculator.capabilities` to check the properties available
-for the chosen method, basis, and backend.
+**精度限制**　每张卡两种程序合计 384 个正式进程，348 个通过数值检查，另 36 个涉及 DF-HF 能量或三原子 M06-2X 的网格与力偏差。计时包含这些进程。两批使用不同源码版本，不能据此单独判断硬件差异。详见[基准归档](benchmarks/results/README.md)。
 
-## Documentation
+## 引用与许可
 
-- [Learn quantum chemistry](docs/learn/index.md): charge, spin, basis sets, and derivatives.
-- [User Guide](docs/user/index.md): installation and calculation workflows.
-- [Reference](docs/reference/index.md): API signatures, units, and method catalogs.
-- [Developer and maintainer guides](docs/index.md): implementation, validation, and repository workflows.
-
-## Citation
-
-If you use GenerativeQC in your research, please cite:
+研究中使用 GenerativeQC 时请引用上游论文，并保留原项目的许可证和第三方声明。
 
 Xu, S.; Shen, L.; Zhai, W.; Zhu, T.; Zeng, J. **[GenerativeQC: A Generative, GPU-Accelerated Quantum Chemistry Program](https://arxiv.org/abs/2611.24744)**.
 *arXiv* **2026**, 2611.24744. [BibTeX file](CITATION.bib).
@@ -139,6 +123,4 @@ Xu, S.; Shen, L.; Zhai, W.; Zhu, T.; Zeng, J. **[GenerativeQC: A Generative, GPU
 
 </details>
 
-## License
-
-GenerativeQC is licensed under [GPL-3.0-or-later](LICENSE).
+[GPL-3.0-or-later](LICENSE) · [第三方声明](THIRD_PARTY_NOTICES.md) · [完整英文说明](README_en.md)
