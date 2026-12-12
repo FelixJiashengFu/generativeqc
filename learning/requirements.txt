@@ -1,2 +1,7 @@
 Jinja2==3.1.6
 pypandoc-binary==1.15
+# Offline benchmark verification reuses upstream qualification functions.
+numpy==2.3.5
+array-api-compat==1.16.0
+defusedxml==0.7.1
+typing-extensions>=4.12

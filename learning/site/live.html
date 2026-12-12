@@ -1,0 +1,27 @@
+<div class="wrap native-box">
+<div class="native-title">
+<div>
+<div class="kicker">GenerativeQC · CPU / WASM</div>
+<h2>{{ t('用原生引擎复算这一点','Check this point in GenerativeQC') }}</h2>
+</div>
+<div class="native-actions">
+<button type="button" id="run-live">{{ t('运行 RHF 单点','Run RHF') }} →</button>
+<button type="button" id="stop-live" hidden>{{t('停止','Stop')}}</button>
+<a href="workbench/index.html?sample=h2&amp;lang={{lang}}" id="open-current">{{ t('在工作台编辑','Edit in workbench') }} ↗</a>
+</div>
+</div>
+<p class="native-description">{{t('上图来自 Rust 扫描。点击运行后，浏览器用 C++ 引擎独立计算当前键长的能量和解析力。首次需下载约','The plot uses a Rust scan. Run an independent calculation of this geometry’s energy and analytic forces in the C++ engine. The initial download is about')}} {{engine_size}} MiB{{ t('，计算在本机进行。',' and the calculation runs locally.') }}</p>
+<progress id="native-progress" max="1" aria-label="{{t('计算引擎下载','Engine download')}}" hidden></progress>
+<div id="live-status" role="status"></div>
+<div class="native-results" hidden id="native-results">
+{% for id, title in [('actual-e',t('总能量 / Eₕ','Energy / Eₕ')),('actual-f',t('右核力 / Eₕ a₀⁻¹','Right force / Eₕ a₀⁻¹')),('delta-e','|ΔE| / Eₕ'),('delta-f','|ΔF| / Eₕ a₀⁻¹')] %}
+<div><span>{{title}}</span><strong id="{{id}}"></strong></div>
+{% endfor %}
+</div>
+<div class="native-presets">
+<span>{{t('换个练习','Guided tasks')}}</span>
+<a href="workbench/index.html?sample=water&amp;lang={{lang}}">{{t('水 · 比较 HF 和 PBE','Water · HF vs PBE')}} ↗</a>
+<a href="workbench/index.html?sample=oh&amp;lang={{lang}}">{{ t('OH· · 开壳层','OH radical · open shells') }} ↗</a>
+<a href="workbench/index.html?sample=normal&amp;lang={{lang}}">{{ t('H₂ · 优化与振动','H₂ · optimize and vibrate') }} ↗</a>
+</div>
+</div>

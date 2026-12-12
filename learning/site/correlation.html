@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}{{ t('氢分子的解离和振动','Dissociation and vibration of H₂') }}{% endblock %}
+{% block extra %}
+<link rel="stylesheet" href="compare.css">
+<script defer src="compare.js"></script>
+<script defer src="vibration.js"></script>
+{% endblock %}
+{% block main %}
+<script type="application/json" id="model">{{ physics|tojson }}</script>
+<section class="wrap compare" id="scan">
+<div class="kicker">H₂ &nbsp; / &nbsp; STO-3G &nbsp; / &nbsp; {{t('单重态','Singlet')}}</div>
+<h1>{{t('一根氢氢键，三条能量曲线','One H–H bond, three energy curves')}}</h1>
+<p class="lede">{{t('把两个氢核拉开，看看哪种方法能回到两个独立氢原子的能量。每个点都用同一套基组计算。','Pull the nuclei apart. Which method approaches the energy of two separate hydrogen atoms? The basis stays the same throughout.')}}</p>
+<div class="compare-layout">
+<div>
+<div class="mode-row">
+<div role="group" aria-label="{{ t('曲线纵轴','Vertical axis') }}" class="segmented">
+<button data-mode="energy" aria-pressed="true">{{t('能量','Energy')}}</button>
+<button data-mode="difference" aria-pressed="false">{{t('相对 FCI','vs FCI')}}</button>
+<button data-mode="force" aria-pressed="false">{{t('右核受力','Force')}}</button>
+</div>
+<label class="zoom-label"><input id="well-zoom" type="checkbox"> {{t('放大势阱','Zoom in')}}</label>
+</div>
+<figure class="plot-paper">
+<div class="chart-label"><span id="y-label"></span><span id="active-x"></span></div>
+<svg id="comparison-curve" role="img" aria-label="{{t('RHF、MP2 和 FCI 随核间距变化的计算曲线','Computed RHF, MP2 and FCI curves against separation')}}"></svg>
+<figcaption class="legend">
+<span><i class="line-rhf"></i>RHF</span><span><i class="line-mp2"></i>MP2</span><span><i class="line-fci"></i>FCI</span>
+<span id="atom-legend"><i class="line-atom"></i>2 × H</span>
+</figcaption>
+</figure>
+<p class="fine">{{t('点击曲线区域或用滑块选择采样点。虚线表示相同基组中两个孤立氢原子的总能量。','Click the plot or use the slider to select a sample. The dashed energy reference represents two isolated H atoms in this basis.')}}</p>
+</div>
+<div class="inspect">
+<div class="measure">
+<label for="compare-distance">{{t('核间距','Separation')}}</label>
+<output id="compare-r" for="compare-distance"></output>
+</div>
+<input id="compare-distance" type="range" min="60" max="800" value="140" step="1">
+<div class="range"><span id="xmin">0.60</span><span id="compare-angstrom"></span><span id="xmax">8.00</span></div>
+<div class="compare-presets">
+{% for value in [100,140,400,600,800] %}<button data-choose="{{value}}">{{"%.2f"|format(value/100)}}</button>{% endfor %}
+</div>
+<table class="results"><thead><tr><th>{{t('方法','Method')}}</th><th>E / Eₕ</th><th>F<sub>z</sub> / Eₕ a₀⁻¹</th></tr></thead>
+<tbody>{% for name in ['RHF','MP2','FCI'] %}<tr><th scope="row">{{name}}</th><td id="e-{{loop.index0}}"></td><td id="f-{{loop.index0}}"></td></tr>{% endfor %}</tbody>
+</table>
+<p class="reading" id="interpret" aria-live="polite"></p>
+<a href="{{ home }}#lab" id="see-orbital">{{ t('看这个键长的轨道','See orbitals at this distance') }} →</a>
+{% if has_engine %}<a href="workbench/index.html" id="send-workbench">{{t('送入原生工作台','Open in workbench')}} ↗</a>{% endif %}
+</div>
+</div>
+<div class="chapter-links"><a download href="correlation.csv">{{t('下载全部 741 个点','Download all 741 points')}} ↓</a><a href="{{entries[8].file}}">{{t('解离推导','Derivation')}} →</a><a href="{{repo}}/blob/{{sha}}/gqc-rs/check_correlation.py">{{t('独立校验','Validation')}} ↗</a></div>
+</section>
+<section class="mix-band" id="mixing"><div class="wrap">
+<div class="kicker">FCI &nbsp; / &nbsp; {{t('两组态模型','Two configurations')}}</div>
+<h2>{{ t('反键轨道为什么也会被占据？','Why is the antibonding orbital occupied?') }}</h2>
+<div class="mix-grid">
+<div>
+<p>{{ t('在这个最小基组中，偶宇称基态可以写成两个组态的叠加。选定键长后，先把耦合调到零，再慢慢恢复，观察最低本征值和两个自然占据数。','In this minimal basis the even ground state mixes two paired configurations. Turn off the coupling and slowly restore it. Track the lower eigenvalue and both natural occupations.') }}</p>
+<div class="matrix-row">
+<span>H =</span>
+<div class="matrix" aria-label="{{ t('两组态哈密顿矩阵','Two-configuration Hamiltonian') }}" role="group">
+<span id="hgg"></span><strong id="hgu"></strong><strong id="hug"></strong><span id="huu"></span>
+</div><span>Eₕ</span>
+</div>
+<div class="measure"><label for="mix">{{ t('耦合比例','Coupling scale') }} λ</label><output id="coupling" for="mix">100%</output></div>
+<input id="mix" type="range" min="0" max="100" value="100" step="1">
+<div class="mix-buttons"><button data-mix="0">{{t('关闭耦合','No coupling')}}</button><button data-mix="100">{{t('恢复真实矩阵','Restore full coupling')}}</button></div>
+</div>
+<div class="occupancy">
+<div class="occupancy-head"><span id="matrix-status"></span><span id="mix-r"></span></div>
+<div class="eig"><span>E₋</span> <strong id="eigenvalue"></strong> Eₕ</div>
+<div class="orb-bar"><div><span>σ<sub>g</sub> · {{ t('成键','Bonding') }}</span><span id="occ-g"></span></div><meter id="meter-g" min="0" max="2" aria-label="{{t('成键自然占据数','Bonding occupation')}}"></meter></div>
+<div class="orb-bar"><div><span>σ<sub>u</sub>* · {{ t('反键','Antibonding') }}</span><span id="occ-u"></span></div><meter id="meter-u" min="0" max="2" aria-label="{{t('反键自然占据数','Antibonding occupation')}}"></meter></div>
+<p id="mix-note" aria-live="polite"></p>
+</div>
+</div>
+<p class="connection">{{ t('试一试','Try it') }} &nbsp; <button data-choose="140">1.40 bohr</button><button data-choose="800">8.00 bohr</button> {{t('改变 λ 只影响这里的教学矩阵，上方曲线始终使用原始耦合。','The scale λ changes only this matrix. Curves above always use the original integrals.')}}</p>
+</div></section>
+<section class="wrap block" id="isotopes">
+<div class="kicker">{{t('振动实验','Vibration lab')}} &nbsp; / &nbsp; H₂ · HD · D₂</div>
+<h2>{{ t('把一个氢换成氘','Replace one hydrogen with deuterium') }}</h2>
+<p class="lede">{{ t('同一条电子势能曲线，换了质量，频率会怎么变？每行的竖线标出固定的质心。点击播放，比较振动快慢和两侧的振幅。','Keep the electronic potential fixed and vary only the masses. Each vertical line marks the center of mass. Press play to compare frequencies and displacements.') }}</p>
+<div class="vib-toolbar"><div role="group" class="segmented" aria-label="{{t('电子结构方法','Electronic method')}}">{% for name in ['RHF','MP2','FCI'] %}<button data-well="{{loop.index0}}" aria-pressed="{{'true' if loop.last else 'false'}}">{{name}}</button>{% endfor %}</div>
+<button type="button" id="play-vib" aria-pressed="false">{{t('播放振动','Play vibrations')}} ▷</button></div>
+<div class="vib-well" id="well-values"></div>
+<div class="isotope-rows">
+{% for name in ['H₂','HD','D₂'] %}
+<div class="isotope">
+<b>{{name}}</b>
+<svg viewBox="0 0 400 92" aria-hidden="true" class="oscillator">
+<line x1="200" x2="200" y1="3" y2="89" stroke="#7a928a" stroke-dasharray="4 5"/>
+<line class="spring" x1="107" x2="293" y1="46" y2="46" stroke="#75978e" stroke-width="4"/>
+{% for atom in [physics.wells[0].isotopes[loop.index0].isotope[0],physics.wells[0].isotopes[loop.index0].isotope[1]] %}
+<g class="nucleus {{atom}}"><circle r="22" cy="46"/><text y="52" text-anchor="middle">{{atom}}</text></g>
+{% endfor %}
+</svg>
+<div><span>{{t('约化质量','Reduced mass')}}</span><strong class="mu"></strong></div>
+<div><span>{{t('谐振波数','Wavenumber')}}</span><strong class="wavenumber"></strong></div>
+<div><span>{{t('零点能','Zero-point energy')}}</span><strong class="zpe"></strong></div>
+</div>
+{% endfor %}
+</div>
+<p class="fine">{{t('动画按同一时间比例放慢并放大位移。质量用中性同位素原子质量，原生工作台的元素平均原子量会给出略有差异的数值。模型忽略非谐性和非绝热效应。','All motions use the same slow time scale with exaggerated displacements. These estimates use neutral isotope masses. The workbench uses average atomic weights. The harmonic model omits anharmonicity and nonadiabatic effects.')}}</p>
+<div class="chapter-links"><a href="vibrations.csv" download>{{t('下载九组结果','Download all nine estimates')}} ↓</a><a href="wells.csv" download>{{t('三个势阱','Local minima')}} ↓</a><a href="{{entries[9].file}}">{{ t('从质量与曲率推导','Mass and curvature derivation') }} →</a></div>
+</section>
+{% endblock %}

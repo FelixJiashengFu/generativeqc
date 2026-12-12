@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import csv
 import io
 import json
@@ -9,13 +10,17 @@ import math
 import re
 import shutil
 import subprocess
+import sys
 from html import escape, unescape
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
-from benchmarks import load_benchmarks
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from learning.benchmarks import export_cases, load_benchmarks
+from learning.physics import build_physics, rust
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -30,16 +35,7 @@ def command(*args: str) -> str:
 
 
 def scan() -> list[list[float]]:
-    text = command(
-        "cargo",
-        "run",
-        "--locked",
-        "--quiet",
-        "--manifest-path",
-        "gqc-rs/Cargo.toml",
-        "--",
-        "scan",
-    )
+    text = rust("scan")
     data = list(csv.reader(io.StringIO(text)))
     if data[0] != ["r_bohr", "energy_hartree", "force_hartree_per_bohr"]:
         raise ValueError("Unrecognized H2 scan format")
@@ -116,6 +112,9 @@ def render_language(
     points: list[list[float]],
     shell: list[list[float]],
     count: int,
+    physics: dict,
+    engine_bytes: int,
+    executed: bool,
 ) -> None:
     suffix, other = ("_en", "") if en else ("", "_en")
     entries = []
@@ -142,6 +141,12 @@ def render_language(
             entries=entries,
             home=f"index{suffix}.html",
             alt=alt,
+            corr=f"correlation{suffix}.html",
+            lang="en" if en else "zh",
+            notebook="H2-en.ipynb" if en else "H2-zh.ipynb",
+            has_engine=bool(engine_bytes),
+            engine_size=round(engine_bytes / (1024 * 1024), 1),
+            executed=executed,
             **kwargs,
         )
         (OUT / name).write_text(body, encoding="utf-8")
@@ -154,6 +159,12 @@ def render_language(
         points=points,
         count=count,
     )
+    write(
+        "correlation",
+        f"correlation{suffix}.html",
+        f"correlation{other}.html",
+        physics=physics,
+    )
     for i, item in enumerate(entries):
         write(
             "article",
@@ -165,6 +176,16 @@ def render_language(
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--with-engine", action="store_true", help="Install and verify build/workbench"
+    )
+    parser.add_argument(
+        "--executed",
+        action="store_true",
+        help="Include the executed notebooks from build/lessons",
+    )
+    args = parser.parse_args()
     revision = command("git", "rev-parse", "HEAD").strip()
     files = command("git", "ls-files", "-z").rstrip("\0").split("\0")
     if (OUT / "index.html").exists() and (OUT / ".nojekyll").exists():
@@ -181,7 +202,9 @@ def main() -> None:
     for ext in ["css", "js"]:
         for src in SITE.glob("*." + ext):
             shutil.copyfile(src, OUT / src.name)
-    for name, obj in [("files", files), ("benchmarks", load_benchmarks())]:
+    cohorts = load_benchmarks()
+    export_cases(cohorts, OUT / "gpu-cases.csv")
+    for name, obj in [("files", files), ("benchmarks", cohorts)]:
         (OUT / f"{name}.json").write_text(
             json.dumps(obj, ensure_ascii=False, allow_nan=False), encoding="utf-8"
         )
@@ -192,6 +215,21 @@ def main() -> None:
         for a, d in zip(h["exponents"], h["coefficients"], strict=True)
     ]
     points = scan()
+    physics = build_physics(OUT, points)
+    for lang in ("zh", "en"):
+        book = f"H2-{lang}.ipynb"
+        shutil.copyfile(HERE / "notebooks" / book, OUT / book)
+        if args.executed:
+            shutil.copyfile(
+                ROOT / "build" / "lessons" / book, OUT / ("executed-" + book)
+            )
+    engine_bytes = 0
+    if args.with_engine:
+        from learning.bundle import install_engine
+
+        engine_bytes = install_engine(
+            ROOT / "build" / "workbench", OUT / "workbench", revision
+        )
     templates = Environment(
         loader=FileSystemLoader(SITE),
         autoescape=True,
@@ -200,12 +238,23 @@ def main() -> None:
         lstrip_blocks=True,
     )
     chapters = sorted(p.stem for p in GUIDE.glob("*.md") if not p.stem.endswith("_en"))
-    if len(chapters) != 8 or len(list(GUIDE.glob("*.md"))) != 16:
-        raise ValueError("Expected eight pairs of guide chapters")
+    if len(chapters) != 10 or len(list(GUIDE.glob("*.md"))) != 20:
+        raise ValueError("Expected ten pairs of guide chapters")
     for en in (False, True):
-        render_language(templates, en, revision, chapters, points, shell, len(files))
+        render_language(
+            templates,
+            en,
+            revision,
+            chapters,
+            points,
+            shell,
+            len(files),
+            physics,
+            engine_bytes,
+            args.executed,
+        )
     print(
-        f"Built {len(chapters) * 2 + 2} pages, {len(files)} paths and {len(points)} geometries in {OUT}"
+        f"Built {len(chapters) * 2 + 4} pages, {len(files)} paths and {len(physics['rows'])} geometries in {OUT}"
     )
 
 

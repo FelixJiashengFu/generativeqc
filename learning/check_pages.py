@@ -1,18 +1,19 @@
-"""Validate the generated study site offline with Python's standard library."""
+"""Validate the generated study site offline and its scientific inputs."""
 
 import csv
 import json
 import math
 import re
 import subprocess
+import sys
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-if __package__:
-    from .benchmarks import load_benchmarks
-else:
-    from benchmarks import load_benchmarks
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from learning.benchmarks import load_benchmarks
+from learning.physics import read_curve
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -119,7 +120,7 @@ def check_translation(page: Page, stem: str, suffix: str) -> None:
         or switch["href"] != f"{stem}{other}.html"
     ):
         raise ValueError(f"Incorrect language or translation link in {page.name}")
-    if stem != "index":
+    if stem not in ("index", "correlation"):
         source = (HERE / "guide" / f"{stem}{suffix}.md").read_text(encoding="utf-8")
         # Guide formulas use paired $ or $$ delimiters outside backtick code.
         prose = re.sub(r"```.*?```|`[^`]*`", "", source, flags=re.DOTALL)
@@ -132,12 +133,12 @@ def main() -> None:
     chapters = {
         p.stem for p in (HERE / "guide").glob("*.md") if not p.stem.endswith("_en")
     }
-    stems = chapters | {"index"}
+    stems = chapters | {"index", "correlation"}
     pages = {p.name: Page(p) for p in OUT.glob("*.html")}
     expected = {f"{stem}{suffix}.html" for stem in stems for suffix in LANGS}
-    if len(pages) != 18 or pages.keys() != expected:
+    if len(pages) != 24 or pages.keys() != expected:
         raise ValueError(
-            f"Expected nine bilingual page pairs, mismatch {pages.keys() ^ expected}"
+            f"Expected twelve bilingual page pairs, mismatch {pages.keys() ^ expected}"
         )
     revision = git("rev-parse", "HEAD").strip()
     paths = json.loads((OUT / "files.json").read_bytes())
@@ -145,6 +146,7 @@ def main() -> None:
         raise ValueError("files.json differs from the tracked paths. Rebuild the site.")
     files = set(paths)
     scan = check_scan()
+    read_curve((OUT / "correlation.csv").read_text(encoding="utf-8"))
     if json.loads((OUT / "benchmarks.json").read_bytes()) != load_benchmarks():
         raise ValueError("Benchmark data differ from the archived GPU measurements")
     for suffix in LANGS:
@@ -165,7 +167,7 @@ def main() -> None:
     print(
         f"Verified {len(pages)} pages, {targets} local and repository links, "
         f"{sum(p.math_count for p in pages.values())} MathML formulas, "
-        f"{len(files)} tracked paths, {len(scan)} geometries and both GPU datasets."
+        f"{len(files)} tracked paths, 741 geometries and both GPU datasets."
     )
 
 

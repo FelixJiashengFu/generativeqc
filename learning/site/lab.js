@@ -5,7 +5,12 @@
   const {shell, points} = JSON.parse($("samples").textContent);
   const input = $("distance");
   const minimum = points.reduce((a, b) => a[1] < b[1] ? a : b);
-  let phase = 1;
+  const params = new URL(location.href).searchParams;
+  const initial = Math.round(Number(params.get("r"))*100);
+  if(initial>=60 && initial<=400) input.value=initial;
+  const compareBase = $("compare-link").getAttribute("href");
+  const other = $("language").getAttribute("href");
+  let phase = params.get("orbital")==="u" ? -1 : 1;
 
   // Normalized 1s primitives on the two centres. Evaluate the overlap in 3D
   // before taking the signed MO slice at y = 0. The horizontal axis is z.
@@ -110,6 +115,12 @@
     const [r,e,f] = points[+input.value-60];
     const dist = r.toFixed(2)+" bohr";
     $("r").textContent=dist;
+    const query="?r="+r.toFixed(2);
+    $("compare-link").href=compareBase+query;
+    $("language").href=other+query+(phase<0?"&orbital=u":"")+location.hash;
+    $("bond").setAttribute("aria-pressed",String(phase===1));
+    $("anti").setAttribute("aria-pressed",String(phase===-1));
+    if ($("open-current")) $("open-current").href="workbench/index.html"+query+"&sample=h2&lang="+t("zh","en");
     input.setAttribute("aria-valuetext",dist);
     $("angstrom").textContent="≈ "+(r*0.529177210903).toFixed(4)+" Å";
     $("energy").textContent=e.toFixed(8);
@@ -125,14 +136,24 @@
     pending=requestAnimationFrame(()=>orbit(r));
   }
   input.addEventListener("input",update);
+  window.addEventListener("hashchange", update);
+  function choosePoint(event) {
+    const rect=curve.getBoundingClientRect();
+    const x=(event.clientX-rect.left)*540/rect.width;
+    input.value=Math.round(60+(x-56)*340/465);
+    input.dispatchEvent(new Event("input"));
+  }
+  curve.addEventListener("pointerdown",e=>{
+    if(e.button!==0)return;
+    curve.setPointerCapture(e.pointerId); choosePoint(e);
+  });
+  curve.addEventListener("pointermove",e=>{if(curve.hasPointerCapture(e.pointerId))choosePoint(e);});
   $("lowest").dataset.r=Math.round(minimum[0]*100);
   for (const b of document.querySelectorAll("[data-r]")) b.onclick=()=>{
-    input.value=b.dataset.r; update();
+    input.value=b.dataset.r; input.dispatchEvent(new Event("input"));
   };
   for (const id of ["bond","anti"]) $(id).onclick=()=>{
     phase=id==="bond"?1:-1;
-    $("bond").setAttribute("aria-pressed",String(phase===1));
-    $("anti").setAttribute("aria-pressed",String(phase===-1));
     update();
   };
   update();

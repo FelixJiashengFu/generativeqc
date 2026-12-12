@@ -2,6 +2,7 @@
 {% block extra %}
 <link rel="stylesheet" href="bench.css">
 <script defer src="lab.js"></script>
+{% if has_engine %}<script defer src="live.js"></script>{% endif %}
 <script defer src="bench.js"></script>
 <script defer src="tree.js"></script>
 {% endblock %}
@@ -12,7 +13,7 @@
 <div class="kicker"><span class="tick"></span>01 / {{ t('量子化学实验','Quantum chemistry lab') }}</div>
 <h1>{{ t('氢分子的','Forces in the') }}<br><em>{{ t('成键与受力','H–H bond') }}</em></h1>
 <p>{{ t('两个氢核靠得多近时，能量最低？拖动键长，观察轨道如何重叠，再用能量曲线的斜率判断两个核会靠近还是远离。','How far apart are the two nuclei at the energy minimum? Change the distance to see orbital overlap, then read the force from the slope of the curve.') }}</p>
-<div class="links"><a class="cta" href="{{entries[0].file}}">{{t('从单点计算读起','First calculation')}} <span>→</span></a><a href="https://arxiv.org/abs/2611.24744">{{t('项目论文','Preprint')}} ↗</a></div>
+<div class="links"><a class="cta" id="compare-link" href="{{corr}}">{{t('比较三种方法','Compare methods')}} <span>→</span></a><a href="{{entries[0].file}}">{{t('从单点计算读起','First calculation')}} ↗</a></div>
 </div>
 <figure class="orbital">
 <div class="orb-top"><b>H₂ <span> / STO-3G</span></b><div class="modes"><button type="button" id="bond" aria-pressed="true">{{t('成键','Bonding')}} σ<sub>g</sub></button><button type="button" id="anti" aria-pressed="false">{{t('反键','Antibonding')}} σ<sub>u</sub>*</button></div></div>
@@ -34,6 +35,7 @@
 </div>
 
 </div>
+{% if has_engine %}{% include "live.html" %}{% endif %}
 <div class="wrap notes">
 <details><summary>{{ t('这些数值和轨道图怎样得到？','How were the values and orbitals calculated?') }}</summary>
 <p>{{ t('独立 Rust 程序在 0.60–4.00 bohr 间每隔 0.01 bohr 计算一次 RHF/STO-3G 总能量，含核间排斥。右核位于 +z，力为 −dE/dR，采用五点差分。网页读取预计算的 341 个点。拉伸时限制性单行列式会高估解离极限，最低采样点只对应这个模型和网格。','A standalone Rust program evaluates RHF/STO-3G energies including nuclear repulsion every 0.01 bohr from 0.60 to 4.00. The right nucleus at +z experiences −dE/dR from a five-point stencil. This page reads 341 precomputed samples. Restricted single-determinant theory gives too high a dissociation limit. The minimum depends on the model and grid.') }}</p>
@@ -49,7 +51,13 @@
 <div class="reading-grid">
 <div><h2>{{ t('从公式读到源码','From equations to code') }}</h2>
 <p>{{ t('GenerativeQC 用科学编译器把方法定义转换成 CPU 和 CUDA 内核。沿着同一个 H₂ 例子，先算出能量的各项贡献，再追踪程序怎样给出答案。','GenerativeQC compiles method definitions into CPU and CUDA kernels. Work out the energy of H₂ term by term and follow the calculation through the code.') }}</p>
-<a href="https://qc.jinzhezeng.group">{{ t('上游项目网站','Upstream project') }} ↗</a>
+<div class="downloads">
+<a class="cta" href="{{notebook}}" download>{{t('下载可编辑笔记本','Download notebook')}} ↓</a>
+{% if executed %}<a href="executed-{{notebook}}" download>{{t('带运行结果的副本','With all outputs')}} ↓</a>{% endif %}
+</div>
+<p class="reading-resources"><a href="{{repo}}/blob/{{sha}}/learning/README.md">{{t('环境与教材','Setup & reading')}} ↗</a> · <a href="https://arxiv.org/abs/2611.24744">{{t('项目论文','Preprint')}} ↗</a> · <a href="https://qc.jinzhezeng.group">{{t('上游网站','Upstream')}} ↗</a></p>
+<a class="jump" href="{{'correlation.html' if en else 'correlation_en.html'}}">{{ t('English · Dissociation lab','中文 · 解离实验') }} ↗</a><br>
+<a class="jump" href="{{corr}}#isotopes">{{t('换成氘，振动会慢多少？','How much slower is D₂?')}} →</a>
 </div>
 <ol class="chapters">
 {% for item in entries %}

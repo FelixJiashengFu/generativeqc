@@ -1,0 +1,23 @@
+#tutorial{border-top:1px solid #c7d4ca;margin:0 0 1.25rem;padding:1rem 0 0 0;color:#193f36}
+#tutorial nav,#tutorial>div,#study-licenses{display:flex;gap:.65rem 1.15rem;align-items:center;flex-wrap:wrap;font-size:.91rem}
+#tutorial a,#study-licenses a{color:#12614e;text-underline-offset:4px}
+#tutorial nav a:first-child{font-weight:650}
+#tutorial p{margin:.8rem 0;max-width:90ch;line-height:1.7}
+#tutorial>div,#study-licenses{font-size:.83rem;gap:.5rem .75rem;color:#425f55}
+#tutorial>div a{text-decoration:none;padding:.45rem .8rem;border:1px solid #abc0b7;border-radius:5px}
+#tutorial>div a[aria-current],#tutorial>div a:hover{background:#235546;color:white}
+#study-licenses{padding:1.5rem 0 0}
+#result-title,#xyz{scroll-margin:5rem}
+@media(max-width:580px){
+ .top,.top-right,.output .section,.section,.intro,.fields{flex-wrap:wrap}
+ .top .engine{white-space:normal;overflow-wrap:anywhere}
+ #tutorial nav{gap:.7rem}
+ .output .metrics{grid-template-columns:minmax(0,1fr)}
+ .workspace .fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .fields label,.fields select,.solver-grid label,.solver-grid input,.presets,.setup,.inspection{min-width:0}
+ .output .metrics strong{font-size:1rem}
+ .intro h1{font-size:1.6rem}
+ .intro .subtitle{font-size:1rem}
+ #tutorial>div a{padding:.4rem .55rem}
+ .workspace .panel{overflow-wrap:anywhere}
+}

@@ -51,7 +51,14 @@
           </tbody>
           <tfoot><tr><th scope="row">{{ t('加速比', 'Speedup') }}</th><td id="bench-cold-ratio">2.22×</td><td id="bench-warm-ratio">9.42×</td></tr></tfoot>
         </table>
-        <p id="bench-alert" hidden>{{ t('这一组未通过数值检查，两个程序的计时仍保留在图中。', 'This case failed numerical checks. Both programs’ timings remain in the plot.') }}</p>
+        <p id="bench-alert" hidden></p>
+        <p id="bench-good" class="check-ok" hidden></p>
+        <details id="bench-details">
+          <summary>{{t('看误差、阈值和出现位置','Inspect errors, thresholds and provenance')}}</summary>
+          <p class="bench-meta">{{ t('每个程序有 3 个独立进程、12 次能量与力计算。下表分别找出每项误差的最大值。选择数字可定位到原始进程和调用。','Each program ran three processes and twelve energy-and-force evaluations. Each entry is the largest error for that metric. Select a value to locate the process and call.') }}</p>
+          <div id="bench-errors"></div>
+          <p class="bench-meta">{{ t('能量误差单位为 Hartree/原子。力误差单位为 Hartree/bohr。','Energy errors are in Hartree per atom. Force errors are in Hartree per bohr.') }}</p>
+        </details>
         <p class="bench-meta">{{ t('加速比 = GPU4PySCF 耗时 ÷ GenerativeQC 耗时。每列的色条以本列最长耗时为基准。', 'Speedup = GPU4PySCF time ÷ GenerativeQC time. Bars scale to the longest time in each column.') }}</p>
         <p class="bench-summary">{{ t('这张 GPU 的 64 组加速比中位数为冷启动', 'Across 64 cases on this GPU, median speedup is') }} <strong id="bench-cold-median">2.16×</strong>{{ t('，热运行', ' cold and') }} <strong id="bench-warm-median">2.62×</strong>{{ t('。', ' warm.') }}</p>
         <p class="bench-scope">{{ t('两个程序合计', 'Across both programs,') }} <strong id="bench-qualified">348 / 384</strong> {{ t('个进程通过独立数值检查。其余 36 个涉及 DF-HF 能量偏差，或三原子 M06-2X 算例的积分网格与力偏差。', 'processes passed independent numerical checks. The remaining 36 involve DF-HF energy errors or grid and force errors in three-atom M06-2X cases.') }}</p>
@@ -74,4 +81,14 @@
       </figcaption>
     </figure>
   </div>
+  <details class="bench-map" id="bench-map">
+    <summary>{{ t('展开 64 组算例，比较加速比和数值合格率','Explore the 64 cases and their numerical checks') }}</summary>
+    <div class="map-tools">
+      <label>{{t('比较阶段','Phase')}} <select id="bench-phase"><option value="warm">{{t('热运行','Warm')}}</option><option value="cold">{{t('冷启动','Cold')}}</option></select></label>
+      <span id="bench-qualified-median"></span>
+      <a id="bench-export" href="gpu-cases.csv" download>{{t('下载两张卡全部对照结果','Download all cases for both GPUs')}} ↓</a>
+    </div>
+    <p class="bench-meta">{{ t('行是方法，列是原子数。带 ! 的组合含未通过精度检查的进程。点击任意倍数查看对应的计时和误差。','Rows are methods, columns are atom counts. A ! marks cases with failed numerical checks. Select a ratio to inspect times and errors.') }}</p>
+    <div id="bench-matrices"></div>
+  </details>
 </section>

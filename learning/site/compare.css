@@ -1,0 +1,109 @@
+.compare{padding:56px 0 52px}
+.compare h1{font:700 clamp(36px,4.4vw,62px)/1.23 var(--serif);letter-spacing:-.04em}
+.lede{max-width:74ch;margin:18px 0 34px;color:var(--muted);font-size:18px}
+.compare-layout,.mix-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:5%;align-items:start}
+.compare-layout>*,.mix-grid>*{min-width:0}
+.mode-row,.chapter-links,.vib-toolbar,.occupancy-head,.orb-bar>div,.compare-presets,.mix-buttons,.legend,.chart-label{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+.mode-row,.vib-toolbar,.occupancy-head,.orb-bar>div,.chart-label{justify-content:space-between}
+.segmented{display:inline-flex;gap:4px;background:#e0eae5;border-radius:7px;padding:4px}
+.segmented button{border-color:transparent;font-weight:530;padding:4px 14px;line-height:1.3}
+.segmented button[aria-pressed=true],#play-vib{background:var(--accent);color:white}
+.zoom-label{display:inline-flex;align-items:center;gap:6px;font-size:15px}
+.zoom-label input{width:18px;height:18px}
+.compare input,.mix-band input{accent-color:var(--accent);cursor:pointer}
+#compare-distance,#mix{width:100%;height:36px;margin:6px 0 0}
+.compare-presets,.mix-buttons{margin-top:18px;gap:7px}
+.compare-presets button{flex:1;padding-inline:6px;font:14px var(--mono);min-width:55px}
+.plot-paper{margin:18px 0 12px;padding:18px 16px 14px;background:white;border:1px solid var(--line);border-radius:6px}
+#comparison-curve{display:block;width:100%;touch-action:pan-y;cursor:crosshair;user-select:none}
+#comparison-curve text{fill:var(--muted);font:15px var(--mono)}
+.chart-label{padding:0 0 8px;font:14px var(--mono)}
+.fine{color:var(--muted);font-size:14px;line-height:1.65}
+.legend{justify-content:center;font-size:14px;font-family:var(--mono);padding-top:12px}
+.legend i{display:inline-block;width:24px;vertical-align:middle;margin-right:6px}
+.line-rhf{border-top:3px solid #096fa1}
+.line-mp2{border-top:3px dashed #c05324}
+.line-fci{border-top:3px solid #006b56}
+.line-atom{border-top:2px dashed #666b6f}
+.inspect{margin-top:8px}
+.results{border-collapse:collapse;width:100%;font:clamp(14px,1.3vw,16px)/1.5 var(--mono);margin:24px 0 18px}
+.results th,.results td{padding:12px 0 12px 5px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.results th:first-child{padding-left:0;text-align:left}
+.results thead{color:var(--muted);font:500 14px system-ui,sans-serif}
+.results tbody tr:nth-child(1) th{color:#096998}
+.results tbody tr:nth-child(2) th{color:#ac4217}
+.results tbody tr:nth-child(3) th{color:#006452}
+.reading{font-size:16px;margin-bottom:16px}
+.inspect a{display:block;width:fit-content;margin-top:8px}
+.inspect a[hidden]{display:none}
+.chapter-links{margin-top:26px;gap:10px 24px;font-size:15px}
+.mix-band{background:#0e3135;color:#effff9;padding:64px 0}
+.mix-band .kicker{color:#7addc4}
+.mix-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8%;margin:36px 0 24px;align-items:center}
+.mix-grid p,.connection{color:#d5e8e4}
+.matrix-row{display:flex;justify-content:center;align-items:center;gap:16px;margin:28px 0;font:17px var(--mono)}
+.matrix{display:grid;grid-template-columns:repeat(2,1fr);position:relative;text-align:right;gap:14px 24px;padding:14px 24px}
+.matrix::before,.matrix::after{content:"";position:absolute;top:0;bottom:0;width:10px;border:2px solid #a3c7bf}
+.matrix::before{left:0;border-right:0}
+.matrix::after{right:0;border-left:0}
+.matrix strong,.mix-band #coupling{color:#81ebce}
+.mix-band input{accent-color:#68cfaf}
+.mix-band button{border-color:#6e9992;color:inherit}
+.mix-band button:hover{background:#2b504f}
+.mix-band :focus-visible{outline-color:#fdd478}
+.occupancy{background:#184046;padding:32px;border-radius:8px}
+.occupancy-head{font:15px var(--mono);color:#c6dfd9}
+.eig{font:18px var(--mono);padding:22px 0;border-bottom:1px solid #46706b}
+.eig strong{font-size:clamp(22px,2.2vw,30px);color:#b6f6de;letter-spacing:-.025em}
+.orb-bar{margin-top:18px}
+.orb-bar meter{width:100%;height:17px;margin:0;display:block;border:0}
+.orb-bar meter::-webkit-meter-bar{background:#48706d;border:0}
+.orb-bar meter::-webkit-meter-optimum-value{background:#77e4c2}
+.orb-bar #meter-u::-webkit-meter-optimum-value{background:#ffb878}
+.orb-bar meter::-moz-meter-bar{background:#77e4c2}
+#mix-note{min-height:3.4em;font-size:14px;margin-top:22px}
+.connection{font-size:15px}
+.connection button{margin:4px 12px 4px 0;padding:4px 12px}
+.vib-well{font:16px/1.6 var(--mono);margin:24px 0 8px}
+.isotope-rows{margin:18px 0;border-top:1px solid var(--line)}
+.isotope{display:grid;grid-template-columns:5% 35% 16% 20% 16%;align-items:center;gap:2%;padding:12px 0;border-bottom:1px solid var(--line)}
+.isotope b{font:600 33px var(--serif)}
+.isotope span{font-size:14px;color:var(--muted)}
+.isotope strong{display:block;font:550 clamp(15px,1.55vw,19px) var(--mono);color:var(--accent)}
+.oscillator{display:block;width:100%}
+.nucleus text{fill:white;font:600 18px system-ui}
+.nucleus.H{fill:#006b63}
+.nucleus.D{fill:#a3441a}
+@media(max-width:940px){
+ .compare-layout,.mix-grid{grid-template-columns:100%;gap:28px}
+ .mix-grid{gap:32px}
+ .isotope{grid-template-columns:repeat(3,1fr);gap:8px}
+ .oscillator{grid-column:2/4}
+ .isotope strong{font-size:16px}
+}
+@media(max-width:540px){
+ .compare{padding-block:34px}
+ .compare h1{font-size:32px}
+ .lede{font-size:16px;margin-bottom:20px}
+ .segmented button{padding-inline:8px;font-size:13px}
+ .plot-paper{padding:12px 6px}
+ .chart-label,.legend{font-size:12px;gap:5px 9px}
+ .legend i{width:15px}
+ .compare-presets{gap:4px}
+ .compare-presets button{padding-inline:1px;min-width:48px}
+ .results{font-size:clamp(12px,3.5vw,16px)}
+ .results thead{font-size:13px}
+ .mix-band{padding-block:44px}
+ .matrix-row{font-size:14px;gap:7px}
+ .matrix{padding:10px 13px;gap:12px}
+ .occupancy{padding:18px 16px}
+ .occupancy-head{font-size:14px}
+ .eig{font-size:15px}
+ .isotope{grid-template-columns:1fr 1.12fr 1fr}
+ .isotope strong{font-size:clamp(11px,2.8vw,14px)}
+ .isotope span{font-size:12px}
+ .isotope b{font-size:26px}
+ .vib-well{font-size:14px}
+ .isotope .oscillator{width:122%;justify-self:end}
+ #comparison-curve text{font-size:16px}
+}
