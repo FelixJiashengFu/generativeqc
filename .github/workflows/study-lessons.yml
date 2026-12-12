@@ -1,0 +1,57 @@
+name: Native lessons
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  notebooks:
+    if: github.repository == 'FelixJiashengFu/generativeqc'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare a Python 3.12 kernel
+        run: |
+          python3 -m venv "$RUNNER_TEMP/lab"
+          "$RUNNER_TEMP/lab/bin/python" -m pip install -r learning/kernel.txt
+          echo "$RUNNER_TEMP/lab/bin" >> "$GITHUB_PATH"
+      - name: Identify the native library inputs
+        id: source
+        run: |
+          git ls-tree -r HEAD -- CMakeLists.txt cmake data src include python upstream manifests \
+            tools pyproject.toml .github/workflows/study-lessons.yml learning/build_cpu.sh \
+            learning/kernel.txt > "$RUNNER_TEMP/inputs"
+          echo "key=study-linux-x64-24.04-$(sha256sum "$RUNNER_TEMP/inputs" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: native
+        with:
+          key: ${{ steps.source.outputs.key }}
+          path: build/libgenerativeqc.so*
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.native.outputs.cache-hit != 'true'
+        with:
+          key: ccache-${{ steps.source.outputs.key }}
+          path: ~/.cache/ccache
+          restore-keys: ccache-study-linux-x64-24.04-
+      - name: Compile CPU library for the Python tutorial
+        if: steps.native.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y ccache ninja-build nlohmann-json3-dev libarchive-dev libssl-dev
+          bash learning/build_cpu.sh
+      - name: Run both notebooks from scratch
+        run: |
+          test -s build/libgenerativeqc.so
+          python learning/notebooks.py --execute
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: executed-lessons
+          path: build/lessons/*.ipynb
+          if-no-files-found: error
+          retention-days: 5
